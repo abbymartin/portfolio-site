@@ -9,17 +9,14 @@
     --design-width: 1440;
     --grain: 0.65;          /* film grain strength, 0 turns it off */
     --ink: #f1ecc9;         /* default text color */
-    --edge-top: #a5cfe5;
-    --edge-bottom: #98b780;
     /* grain: two noise tiles of different odd sizes on top of each other, so the
        pattern never visibly repeats. The .grainy background-size uses the same 263 / 397. */
     --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='263' height='263'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
              url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='397' height='397'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
-/* bounce is off; the edge colors are for browsers that bounce anyway */
-html { background: var(--edge-top); overscroll-behavior: none; }
-html.near-bottom { background: var(--edge-bottom); }
+/* no bounce; the color also tints the phone address bar (theme-color in index.html) */
+html { background: #a5cfe5; overscroll-behavior: none; }
 body { margin: 0; }
 
 /* links take the color of the text around them, visited or not */

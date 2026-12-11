@@ -157,12 +157,3 @@ if (movers.length && !calm && !CSS.supports('animation-timeline: view()')) {
     addEventListener('resize', queue);
     update();
 }
-
-// bounce color: --edge-bottom past the middle of the page
-const root = document.documentElement;
-const edge = () => {
-    root.classList.toggle('near-bottom', scrollY + innerHeight / 2 > root.scrollHeight / 2);
-};
-addEventListener('scroll', edge, { passive: true });
-addEventListener('resize', edge);
-edge();
