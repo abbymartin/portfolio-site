@@ -16,7 +16,7 @@
 }
 
 /* no bounce; the color also tints the phone address bar (theme-color in index.html) */
-html { background: #a5cfe5; overscroll-behavior: none; }
+html { background: #5c7a8a; overscroll-behavior: none; }
 body { margin: 0; }
 
 /* links take the color of the text around them, visited or not */
