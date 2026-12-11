@@ -8,7 +8,7 @@
 :root {
     --design-width: 1440;
     --grain: 0.65;          /* film grain strength, 0 turns it off */
-    --ink: #f1ecc9;         /* default text colour */
+    --ink: #f1ecc9;         /* default text color */
     /* grain: two noise tiles of different odd sizes on top of each other, so the
        pattern never visibly repeats. The .grainy background-size uses the same 263 / 397. */
     --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='263' height='263'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
@@ -18,7 +18,7 @@
 html { background: #1b211c; }
 body { margin: 0; }
 
-/* links take the colour of the text around them, visited or not */
+/* links take the color of the text around them, visited or not */
 a, a:visited { color: inherit; }
 
 /* ---------- world ---------- */
@@ -105,7 +105,8 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
    so moving the outer --x/--y moves everything inside together.
    These resets stop the inner thing inheriting the outer one's numbers;
    its own style="--x:..; --y:.." still wins. */
-.thing > .thing { --x: 0; --y: 0; --w: initial; --z: initial; --small-scale: initial; }
+.thing > .thing { --x: 0; --y: 0; --w: initial; --z: initial; --small-scale: initial;
+                  --mx: initial; --my: initial; --mw: initial; --mh: initial; }
 /* inside a group nothing stretches, so ascii stays lined up with its image */
 .thing .thing { top: calc(var(--y) * var(--u)); }
 
@@ -115,7 +116,7 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
    class="thing text"      readable text: never smaller than --min (default 14px).
                            ASCII art should NOT get this, so it keeps its shape.
    --small-scale:1.3       below 700px wide, this thing is 30% bigger, image + ascii +
-                           grain together, growing from its centre. Its --x/--y and
+                           grain together, growing from its center. Its --x/--y and
                            everything else are unchanged. Put it on a group's outer div. */
 
 .thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--min, 14px)); }
@@ -152,7 +153,7 @@ a.thing, [data-click] { cursor: pointer; }
 
 /* ---------- books (index.html fills #books from books.json) ----------
    One row of cards, right-aligned (use with anchor-right). On phones the row spans
-   the full width and is centred (ignoring --x), with bigger cards: three across
+   the full width and is centered (ignoring --x), with bigger cards: three across
    (3 x 400 + 2 x 60 gap = 1320, leaving 60 each side of the 1440 width),
    or 620 each when there are two (2 x 620 + 60 = 1300).
    Each card is a subgrid over the row's 4 shared rows (label, cover, title, author),
@@ -175,6 +176,77 @@ a.thing, [data-click] { cursor: pointer; }
     .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
     .books:has(> .book:nth-child(2):last-child) { --card: 620; }
 }
+
+/* ---------- projects: hover label + click-open info box ----------
+   <div class="thing project" data-text-tip="short title" style="--x:700; --y:1500">
+       <pre>ascii or <img> or anything: the thing itself</pre>
+       <div class="thing info" style="--x:-40; --y:-30; --w:560; --h:420;
+                                      --mw:1300; --mh:1500">
+           <h2 class="thing heading" style="--x:40; --y:30; --size:36; --mx:80; --my:80; --msize:90">Info</h2>
+       </div>
+   </div>
+
+   Hover label (desktop only), all optional, set on the project:
+     --text-tip-x / --text-tip-y   label's top-left, in units from the project's top-left (default 0, 0)
+     --text-tip-size (units, never below --text-tip-min, default 14px)
+     --text-tip-color  --text-tip-bg  --text-tip-pad (units)
+
+   Info box, desktop: --x/--y from the project's top-left (negative = up / left),
+     --w x --h its size. It sits behind the project's own content. Set background,
+     color etc. right on the box (default background: 75% transparent white).
+     Things inside are placed from the box's top-left. Nothing clips them.
+   Info box, phone (below 700px): sits on top of everything, size --mw x --mh,
+     centered left-right unless you give --mx, and centered up-down on the project
+     you tapped (pushed in to stay on the page). It scrolls with the page.
+     Things inside use --mx / --my / --mw / --msize on phones, falling back to their
+     desktop numbers. Units are the same as the world's: 1440 = the screen's width. */
+
+.project { cursor: pointer; }
+.project:hover, .project:focus-visible { z-index: 800; }
+.project.open { z-index: 1100; }   /* above the page grain (1000), box and project together */
+
+.project[data-text-tip]::before {
+    content: attr(data-text-tip);
+    position: absolute;
+    left: calc(var(--text-tip-x, 0) * var(--u));
+    top: calc(var(--text-tip-y, 0) * var(--u));
+    z-index: 200;                   /* above a group's grain (100) */
+    padding: calc(var(--text-tip-pad, 0) * var(--u));
+    font-size: max(calc(var(--text-tip-size, 16) * var(--u)), var(--text-tip-min, 14px));
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--text-tip-color, inherit);
+    background: var(--text-tip-bg, none);
+    pointer-events: none;
+    visibility: hidden;
+}
+.project:hover::before, .project:focus-visible::before { visibility: visible; }
+@media (hover: none), (max-width: 700px) { .project[data-text-tip]::before { display: none; } }
+
+.info {
+    display: none;
+    height: calc(var(--h) * var(--u));
+    background: rgb(255 255 255 / 0.25);
+    cursor: auto;
+}
+.info.open { display: block; }
+.project > .info { z-index: -1; }   /* behind everything else in the project */
+
+/* phones: world.js moves the open box out to the world and adds .phone */
+.info.phone {
+    z-index: 1100;                  /* above the page grain (1000) */
+    left: calc(var(--mx, (var(--design-width) - var(--mw, var(--w))) / 2) * var(--u));
+    width: calc(var(--mw, var(--w)) * var(--u));
+    height: calc(var(--mh, var(--h)) * var(--u));
+    scale: 1;
+}
+.info.phone .thing {
+    left: calc(var(--mx, var(--x)) * var(--u));
+    top: calc(var(--my, var(--y)) * var(--u));
+    width: calc(var(--mw, var(--w)) * var(--u));
+    font-size: calc(var(--msize, var(--size, 16)) * var(--u));
+}
+.info.phone .thing.text { font-size: max(calc(var(--msize, var(--size, 16)) * var(--u)), var(--min, 14px)); }
 
 /* ---------- reveal: world.js adds .in-view while on screen ----------
    data-reveal on a thing. Change this rule to change what "appearing" means. */

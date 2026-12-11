@@ -15,6 +15,82 @@ document.addEventListener('click', e => {
     else console.warn(`no action named "${el.dataset.click}"`);
 });
 
+// ---------- projects ----------
+// class="project" with a class="info" box inside: click opens the box, a click
+// anywhere else closes it (and still does whatever that click does). On phones the
+// box moves out to the world, on top of everything, centered on the project.
+const phone = matchMedia('(max-width: 700px)');
+const boxes = new Map();            // project -> its info box
+let open = null;                    // the open project
+
+for (const project of document.querySelectorAll('.project')) {
+    const box = project.querySelector(':scope > .info');
+    if (!box) continue;
+    boxes.set(project, box);
+    project.tabIndex = 0;
+    project.setAttribute('role', 'button');
+    project.setAttribute('aria-expanded', 'false');
+}
+
+// phones: center the box on the project, pushed in to stay inside the world
+const place = () => {
+    const box = boxes.get(open);
+    const world = box.offsetParent;
+    const r = open.getBoundingClientRect();
+    const center = r.top + r.height / 2 - world.getBoundingClientRect().top;
+    const top = Math.min(center - box.offsetHeight / 2, world.offsetHeight - box.offsetHeight);
+    box.style.top = `${Math.max(top, 0)}px`;
+};
+
+const closeProject = () => {
+    if (!open) return;
+    const box = boxes.get(open);
+    box.classList.remove('open', 'phone');
+    box.style.top = '';
+    open.append(box);
+    open.classList.remove('open');
+    open.setAttribute('aria-expanded', 'false');
+    open = null;
+};
+
+const openProject = project => {
+    closeProject();
+    const box = boxes.get(project);
+    open = project;
+    project.classList.add('open');
+    project.setAttribute('aria-expanded', 'true');
+    box.classList.add('open');
+    if (phone.matches) {
+        box.classList.add('phone');
+        project.closest('.world').append(box);
+        place();
+    }
+};
+
+document.addEventListener('click', e => {
+    const box = open && boxes.get(open);
+    if (box?.contains(e.target)) return;
+    // a link that leaves the page keeps the box open (only #links on this page close it)
+    const link = e.target.closest('a[href]');
+    if (link) {
+        const to = new URL(link.href, location.href);
+        if (to.origin + to.pathname + to.search !== location.origin + location.pathname + location.search) return;
+    }
+    const project = e.target.closest('.project');
+    const was = open;
+    closeProject();
+    if (project && boxes.has(project) && project !== was) openProject(project);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeProject();
+    if ((e.key === 'Enter' || e.key === ' ') && boxes.has(e.target)) {
+        e.preventDefault();
+        e.target === open ? closeProject() : openProject(e.target);
+    }
+});
+phone.addEventListener('change', closeProject);
+addEventListener('resize', () => { if (open && phone.matches) place(); });
+
 // ---------- frames ----------
 // world.next(el) shows the next frame; usable from actions too.
 world.next = el => {

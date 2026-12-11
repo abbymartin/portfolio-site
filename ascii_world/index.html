@@ -42,6 +42,10 @@
                        and fades are doubled; things keep their size. Group ascii with its image.
     group              put things inside a thing: inner --x/--y count from the outer top-left,
                        so moving the outer one moves them all
+    project            class="thing project" data-text-tip="label"  +  a <div class="thing info"> inside:
+                       hover shows the label, click opens the box (details in world.css)
+    project box        --x/--y from the project, --w/--h size; phones: --mw/--mh, --mx (default centered)
+    inside the box     things use --x/--y/--w/--size; phones: --mx/--my/--mw/--msize
 -->
 
 <body>
@@ -118,6 +122,28 @@
        .-
 </pre>
         </div>
+
+        <!-- project demo: hover the fish for its label, click it for the box.
+             The box sits behind the fish; numbers starting with m are for phones.
+        <div class="thing project" data-text-tip="fish project" style="--x:700; --y:1500; --size:22; --small-scale:2.5; --text-tip-y:170">
+            <pre>
+      /`·.¸
+     /¸...¸`:·
+ ¸.·´  ¸   `·.¸.·´)
+: © ):´;      ¸  {
+ `·.¸ `·  ¸.·´\`·¸)
+     `\\´´\¸.·´
+</pre>
+            <div class="thing info" style="--x:120; --y:-60; --w:560; --h:420; --mw:1300; --mh:1600">
+                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">fish project</h2>
+                <p class="thing text" style="--x:180; --y:90; --w:340; --size:16; --mx:80; --my:260; --mw:1140; --msize:56; line-height:1.4">
+                    Sample text about the project. Lorem ipsum dolor sit amet, consectetur
+                    adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore.
+                    <a href="https://github.com/abbymartin">a link</a>
+                </p>
+                <img class="thing" src="images/water.webp" alt="sample image" style="--x:180; --y:250; --w:200; --mx:80; --my:900; --mw:700">
+            </div>
+        </div> -->
 
         <!-- books: filled from books.json, which the deploy builds from Hardcover
              (scripts/hardcover.py). Missing books are left out; with none it stays empty. -->
