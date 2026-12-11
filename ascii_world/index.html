@@ -77,11 +77,10 @@
             <pre>-v-</pre>
         </div> -->
 
-        <!-- group: move the heron, its ascii and its grain together with the outer --x/--y.
-             The inner pre's --x/--y are measured from the group's top-left.
-             grainy: grain over the whole group (text too); --shape keeps it off the transparent parts -->
-        <div class="thing grainy" data-parallax="0.15" style="--x:200; --y:320; --w:375; --z:1; --small-scale:1.6; --amount:0.6; --blend: multiply; --shape:url(images/heron1.webp)">
-            <img src="images/heron1.webp" width="960" alt="flying heron">
+        <!-- group: move the heron and its ascii together with the outer --x/--y.
+             The inner pre's --x/--y are measured from the group's top-left. -->
+        <div class="thing" data-parallax="0.15" style="--x:200; --y:320; --w:375; --z:1; --small-scale:1.6">
+            <img src="images/heron1.webp" width="960" alt="flying heron" style="display:block; width:100%; height:auto">
             <pre class="thing" style="--x:38; --y:64; --size:12.5; --z:2; color:#e1deff; font-weight: 400">
 
                       +++++++= ----
@@ -104,9 +103,9 @@
 </pre>
         </div>
 
-        <!-- group: heron2 + its ascii + grain, moved together by the outer --x/--y -->
-        <div class="thing grainy" data-parallax="0.1" style="--x:900; --y:180; --w:320; --z:1; --small-scale:1.6; --amount:0.6; --blend:soft-light; --shape:url(images/heron2.webp)">
-            <img src="images/heron2.webp" width="950" alt="flying heron">
+        <!-- group: heron2 + its ascii, moved together by the outer --x/--y -->
+        <div class="thing" data-parallax="0.1" style="--x:900; --y:180; --w:320; --z:1; --small-scale:1.6">
+            <img src="images/heron2.webp" width="950" alt="flying heron" style="display:block; width:100%; height:auto">
             <pre class="thing" style="--x:10; --y:55; --size:12; --z:2; color:#c5cff2; font-weight: 400">
           
                        ...-.
@@ -150,7 +149,7 @@
              (scripts/hardcover.py). Missing books are left out; with none it stays empty. -->
         <div class="thing books anchor-right" id="books" style="--x:1370; --y:3000; color:#e4f5f3"></div>
 
-        <div class="thing grainy" style="--x:200; --y:4200; --w:405; --z:1; --small-scale:1.85; --amount:0.6; --blend: multiply; --shape:url(images/flower_cutout.webp); rotate: 5deg">
+        <div class="thing" style="--x:200; --y:4200; --w:405; --z:1; --small-scale:1.85; rotate: 5deg">
             <pre class="thing" style="--x:158; --y:43; --size:6.3; --z:1; color:white; background-color: blue; font-weight: 400; rotate: -5deg">
   ----+
  +=-:==#
@@ -177,11 +176,11 @@
   -:::::::::::-++**                 ::---=+
    -::::                                   #
 </pre>
-            <!-- relative + z-index lifts the image above the ascii (z 1); the grain (z 100) stays on top -->
-            <img src="images/flower_cutout.webp" alt="flower illustration" style="position:relative; z-index:2">
+            <!-- relative + z-index lifts the image above the ascii (z 1) -->
+            <img src="images/flower_cutout.webp" alt="flower illustration" style="position:relative; z-index:2; display:block; width:100%; height:auto">
         </div>
 
-        <div class="thing grainy" style="--x:820; --y:3900; --w:405; --z:1; --small-scale:1.9; --amount:0.6; --blend: multiply; --shape:url(images/flower_cutout2.webp);">
+        <div class="thing" style="--x:820; --y:3900; --w:405; --z:1; --small-scale:1.9">
             <pre class="thing" style="--x:210; --y:166; --size:6.3; --z:1; color:white; background-color: blue; font-weight: 400">
       ---+=
      ::---=
@@ -214,8 +213,8 @@
                               ---=====-----=+=++=
                                    =::::=+++**+
 </pre>
-            <!-- relative + z-index lifts the image above the ascii (z 1); the grain (z 100) stays on top -->
-            <img src="images/flower_cutout2.webp" alt="flower illustration" style="position:relative; z-index:2">
+            <!-- relative + z-index lifts the image above the ascii (z 1) -->
+            <img src="images/flower_cutout2.webp" alt="flower illustration" style="position:relative; z-index:2; display:block; width:100%; height:auto">
         </div>
 
     </main>
