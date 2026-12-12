@@ -41,6 +41,7 @@
     readable text      class="thing text" never goes below 14px (or --min:16px); not for ascii art
     fonts              body text is Figtree, add class="heading" for Poppins, any <pre> without "text" is Fragment Mono
     bigger on phones   --small-scale:1.3 makes a thing (or a whole group) 30% bigger below 700px wide
+    phone position     --mx:100 / --my:4000 on a thing in the world: its --x / --y on phones
     taller on phones   --phone-stretch in world.css (2): below 700px all --y, strip heights, overlaps
                        and fades are doubled; things keep their size. Group ascii with its image.
                        --mstretch:1.5 on a strip: that strip (and anything placed within it)
@@ -96,9 +97,9 @@
 
         <!-- backdrop: strips stack top to bottom and set the world's height -->
         <div class="backdrop">
-            <img class="strip" src="images/water.webp" width="1280" height="960" alt="blurry water background" style="--fade-bottom:289; --z:1">
+            <img class="strip" src="images/water.webp" width="1280" height="960" alt="blurry water background" style="--h:880; --fade-bottom:289; --z:1; object-position: 50% 100%">
             <img class="strip" src="images/gradient1.webp" width="1281" height="1703" alt="" style="--overlap:289">
-            <div class="strip" style="--h:1100; --from:#3f9fca; --to:#6f84cc; --overlap:200; --fade-top: 200"></div>
+            <div class="strip" style="--h:1300; --from:#3f9fca; --to:#6f84cc; --overlap:200; --fade-top: 200"></div>
             <div class="strip" style="--h:800; --from:#6f84cc; --to:#a8a5d4; --overlap:200; --fade-top: 200"></div>
             <div class="strip" style="--h:1000; --from:#a8a5d4; --to:#7193cc; --overlap:200; --fade-top: 200"></div>
             <div class="strip" style="--h:1500; --from:#7193cc; --to:#6a98bd; --overlap:200; --fade-top: 200; --mstretch:2.83"></div>
@@ -106,16 +107,27 @@
         </div>
 
         <!-- plain text -->
-        <pre class="thing text heading" style="--x:80; --y:80; --size:27; --min:18px; color:#414a75">
+        <pre class="thing text" style="--x:80; --y:80; --size:27; --min:18px; color:#414a75">
 <strong>abby martin</strong>
 <a href="https://github.com/abbymartin">github</a>
 <a href="https://www.linkedin.com/in/abbyvmartin/">linkedin</a></pre>
 
-
-<pre class="thing text heading anchor-right" style="--x:1350; --y:600; --size:24; --min:18px; color:#303860; text-align:right">
+<pre class="thing text heading anchor-right" style="--x:1320; --y:400; --my:500; --size:36; --min:25px; color:#303655; text-decoration: underline;">
+<strong>about</strong></pre>
+<pre class="thing text heading anchor-right" style="--x:1320; --y:470; --my:580; --size:24; --min:18px; color:#e4eef5e0; text-align:right">
 Georgia Institute of Technology
 BS CS '26
 MS CS '27
+</pre>
+
+<pre class="thing text" style="--x:880; --y:565; --mx:420; --my:683; --size:22; --min:18px; color:#e4eef5e4">
+Interests:
+</pre>
+<pre class="thing text" style="--x:880; --y:585; --mx:420; --my:718; --size:20; --min:17px; color:#e4eef5e4">
+   computing systems, hpc
+   hardware/embedded systems,
+   fiber arts (knitting and crochet),
+   crossword construction
 </pre>
 
         <!-- flipbook + drift: a bird crossing the sky -->
@@ -128,9 +140,9 @@ MS CS '27
 
         <!-- group: move the heron and its ascii together with the outer --x/--y.
              The inner pre's --x/--y are measured from the group's top-left. -->
-        <div class="thing" data-parallax="0.15" style="--x:200; --y:320; --w:375; --z:1; --small-scale:1.6">
+        <div class="thing" data-parallax="0.15" style="--x:200; --y:260; --w:375; --z:1; --small-scale:1.6">
             <img src="images/heron1.webp" width="960" alt="flying heron" style="display:block; width:100%; height:auto">
-            <pre class="thing" style="--x:38; --y:64; --size:12.5; --z:2; color:#e1deff; font-weight: 400">
+            <pre class="thing" style="--x:38; --y:64; --size:12.5; --z:2; color:#e4eef5; font-weight: 400">
 
                       +++++++= ----
                  ++*+****++*=:--==
@@ -153,9 +165,9 @@ MS CS '27
         </div>
 
         <!-- group: heron2 + its ascii, moved together by the outer --x/--y -->
-        <div class="thing" data-parallax="0.1" style="--x:900; --y:180; --w:320; --z:1; --small-scale:1.6">
+        <div class="thing" data-parallax="0.1" style="--x:900; --y:120; --w:320; --z:1; --small-scale:1.6">
             <img src="images/heron2.webp" width="950" alt="flying heron" style="display:block; width:100%; height:auto">
-            <pre class="thing" style="--x:10; --y:55; --size:12; --z:2; color:#c5cff2; font-weight: 400">
+            <pre class="thing" style="--x:10; --y:55; --size:12; --z:2; color:#e4eef5; font-weight: 400">
           
                        ...-.
                       ..-----..

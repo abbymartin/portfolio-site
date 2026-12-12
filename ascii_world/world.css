@@ -151,6 +151,8 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
     :root { --stretch: var(--phone-stretch); }
     .world .strip { --v: calc(var(--u) * var(--mstretch, var(--stretch))); }
     .world > .thing { top: calc(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u)); }
+    .world > .thing { left: calc(var(--mx, var(--x)) * var(--u)); }
+    .world > .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--mx, var(--x))) * var(--u)); }
     .thing { scale: var(--small-scale, 1); }
     .thing.anchor-bottom { translate: none; }
 }
