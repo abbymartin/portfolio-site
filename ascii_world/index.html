@@ -22,6 +22,7 @@
     place anything     class="thing" style="--x:320; --y:1800"
     optional           --w:200 (width)   --size:24 (font size)   --z:5 (stacking)
     place by right     class="thing anchor-right": --x is the right edge instead of the left
+    place by bottom    class="thing anchor-bottom": --y is the bottom edge instead of the top
     text or image      <pre class="thing">, <img class="thing">, <a class="thing"> ...
     link               <a class="thing" href="...">
     click              data-click="name"  +  world.actions.name = el => { ... }
@@ -30,7 +31,7 @@
     parallax           data-parallax="0.3"
     drift              class="thing drift" style="--dx:1700; --dy:-80; --time:40s"
     background         .strip elements inside .backdrop, each --h units tall
-                       gradient strip: <div class="strip" style="--h:900; --from:#3f9fca; --to:#33635e">
+                       gradient strip: <div class="strip" style="--h:900; --from:#3f9fca; --to:#6f84cc">
                        --overlap:200 slides a strip up over the one above
                        --fade-top:200 / --fade-bottom:200 blend its edges, --z:1 puts it on top
     grain              --grain in world.css (0 = off)
@@ -60,6 +61,35 @@
 -->
 
 <body>
+    <!-- warming filter for the flower illustrations: a little more red, a little less blue -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="warmer" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="1.05 0 0 0 0.02
+                                                 0 1 0 0 0
+                                                 0 0 0.94 0 0
+                                                 0 0 0 1 0"/>
+        </filter>
+        <!-- whitens the paper behind the flower illustrations: only light pixels
+             (luminance above ~0.72, fully by ~0.89) get their yellow pulled out -->
+        <filter id="whiter-paper" color-interpolation-filters="sRGB">
+            <feColorMatrix in="SourceGraphic" result="white" type="matrix"
+                           values="0.91 0 0 0 0
+                                   0 0.985 0 0 0
+                                   0 0 1.24 0 0
+                                   0 0 0 1 0"/>
+            <!-- mask alpha = 6 × (luminance − 0.72) -->
+            <feColorMatrix in="SourceGraphic" result="mask" type="matrix"
+                           values="0 0 0 0 0
+                                   0 0 0 0 0
+                                   0 0 0 0 0
+                                   1.2756 4.2912 0.4332 0 -4.32"/>
+            <feComposite in="white" in2="mask" operator="in" result="paper"/>
+            <feMerge>
+                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode in="paper"/>
+            </feMerge>
+        </filter>
+    </svg>
     <div class="grain"></div>
 
     <main class="world">
@@ -68,11 +98,11 @@
         <div class="backdrop">
             <img class="strip" src="images/water.webp" width="1280" height="960" alt="blurry water background" style="--fade-bottom:289; --z:1">
             <img class="strip" src="images/gradient1.webp" width="1281" height="1703" alt="" style="--overlap:289">
-            <div class="strip" style="--h:1100; --from:#3f9fca; --to:#33635e; --overlap:200; --fade-top: 200"></div>
-            <div class="strip" style="--h:800; --from:#33635e; --to:#356e50; --overlap:200; --fade-top: 200"></div>
-            <div class="strip" style="--h:1000; --from:#356e50; --to:#98b780; --overlap:200; --fade-top: 200"></div>
-            <div class="strip" style="--h:1500; --from:#98b780; --to:#65a1a8; --overlap:200; --fade-top: 200; --mstretch:2.83"></div>
-            <div class="strip" style="--h:1345; --from:#65a1a8; --to:#5e76a5; --overlap:200; --fade-top: 200; --mstretch:16"></div>
+            <div class="strip" style="--h:1100; --from:#3f9fca; --to:#6f84cc; --overlap:200; --fade-top: 200"></div>
+            <div class="strip" style="--h:800; --from:#6f84cc; --to:#a8a5d4; --overlap:200; --fade-top: 200"></div>
+            <div class="strip" style="--h:1000; --from:#a8a5d4; --to:#7193cc; --overlap:200; --fade-top: 200"></div>
+            <div class="strip" style="--h:1500; --from:#7193cc; --to:#6a98bd; --overlap:200; --fade-top: 200; --mstretch:2.83"></div>
+            <div class="strip" style="--h:1345; --from:#6a98bd; --to:#5e76a5; --overlap:200; --fade-top: 200; --mstretch:16"></div>
         </div>
 
         <!-- plain text -->
@@ -80,6 +110,13 @@
 <strong>abby martin</strong>
 <a href="https://github.com/abbymartin">github</a>
 <a href="https://www.linkedin.com/in/abbyvmartin/">linkedin</a></pre>
+
+
+<pre class="thing text heading anchor-right" style="--x:1350; --y:600; --size:24; --min:18px; color:#303860; text-align:right">
+Georgia Institute of Technology
+BS CS '26
+MS CS '27
+</pre>
 
         <!-- flipbook + drift: a bird crossing the sky -->
         <!-- <div class="thing frames drift" data-fps="5" style="--x:-80; --y:300; --size:28; --dx:1600; --dy:-120; --time:30s">
@@ -158,8 +195,11 @@
         </div> -->
 
         <!-- books: filled from books.json, which the deploy builds from Hardcover
-             (scripts/hardcover.py). Missing books are left out; with none it stays empty. -->
-        <div class="thing books anchor-right" id="books" style="--x:1370; --y:3000; color:#e4f5f3"></div>
+             (scripts/hardcover.py). Missing books are left out; with none it stays empty.
+             Placed by its bottom edge, so titles that wrap more on narrow windows grow
+             upward into the empty space instead of down into the flower below.
+             --my keeps the phone layout placed by its top. -->
+        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:3430; --my:3000; color:#e4f5f3"></div>
 
         <div class="thing" style="--x: 80; --y: 3165; --my: 3878; --w:405; --z:1; --small-scale:1.85; rotate: 5deg">
             <pre class="thing" style="--x:158; --y:43; --size:6.3; --z:1; color:white; background-color: blue; font-weight: 400; rotate: -5deg">
@@ -189,7 +229,7 @@
    -::::                                   #
 </pre>
             <!-- relative + z-index lifts the image above the ascii (z 1) -->
-            <img src="images/flower_cutout.webp" alt="flower illustration" style="position:relative; z-index:2; display:block; width:100%; height:auto">
+            <img class="flower" src="images/flower_cutout.webp" alt="flower illustration" style="position:relative; z-index:2; display:block; width:100%; height:auto">
         </div>
 
         <div class="thing" style="--x: 820; --y: 3505; --my: 3998; --w:405; --z:1; --small-scale:1.9">
@@ -226,7 +266,7 @@
                                    =::::=+++**+
 </pre>
             <!-- relative + z-index lifts the image above the ascii (z 1) -->
-            <img src="images/flower_cutout2.webp" alt="flower illustration" style="position:relative; z-index:2; display:block; width:100%; height:auto">
+            <img class="flower" src="images/flower_cutout2.webp" alt="flower illustration" style="position:relative; z-index:2; display:block; width:100%; height:auto">
         </div>
 
         <!-- places: one cluster per city, alternating left / right, each further down.
@@ -235,7 +275,7 @@
 
         <pre class="thing text heading" style="--x:80; --y:4165; --my:4587; --size:38; --min:25px; color:#303655; text-decoration: underline;">
 <strong>places</strong></pre>
-        <pre class="thing text heading" style="--x:100; --y:4215; --my:4640; --size:22; --min:16px; color:#303655;">
+        <pre class="thing text heading" style="--x:100; --y:4225; --my:4650; --size:22; --min:16px; color:#303655;">
 where I've lived for at least 3 months</pre>
 
         <div class="thing photos" style="--x:0; --y:4395; --my:4738; --w:1440; --place-gap:240">
@@ -258,7 +298,7 @@ where I've lived for at least 3 months</pre>
             </div>
             <div class="thing place" style="--x:56; --y:899; --w:565; --h:687">
                 <div class="thing photo" data-text-tip="F1 Spanish GP" style="--x:0; --y:69; --w:305; --text-tip-x:4; --text-tip-y:4"><img src="images/places/bcn/f1-spanish-gp.webp" width="1600" height="1318" loading="lazy" alt="photo from barcelona"></div>
-                <div class="thing photo" data-text-tip="View from Montjuïc" style="--x:325; --y:340; --w:240; --text-tip-x:80; --text-tip-y:325"><img src="images/places/bcn/montjuic-view.webp" width="1200" height="1600" loading="lazy" alt="photo from barcelona"></div>
+                <div class="thing photo" data-text-tip="View from Montjuïc" style="--x:325; --y:340; --w:240; --text-tip-x:80; --text-tip-y:325; --phone-overlap:100"><img src="images/places/bcn/montjuic-view.webp" width="1200" height="1600" loading="lazy" alt="photo from barcelona"></div>
                 <div class="thing photo" style="--x:325; --y:0; --w:240;"><img src="images/places/bcn/street.webp" width="1200" height="1600" loading="lazy" alt="photo from barcelona"></div>
                 <div class="thing photo" data-text-tip="View from Montserrat&#10;one of my favorite hikes ever" style="--x:28; --y:340; --w:277; --text-tip-x:0; --text-tip-y:285"><img src="images/places/bcn/montserrat.webp" width="1440" height="1439" loading="lazy" alt="Montserrat"></div>
                 <pre class="thing text heading" style="--x:0; --y:1; --size:24; --min:12px; color:#303655">

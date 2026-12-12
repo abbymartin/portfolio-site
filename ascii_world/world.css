@@ -115,6 +115,11 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
    inside a group. */
 .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--x)) * var(--u)); }
 
+/* class="thing anchor-bottom": --y is where the thing's BOTTOM edge goes, so it grows
+   upwards. Phones place it by its top again (at --my if given, else --y), since things
+   stack there. Uses translate, so it can't be combined with data-parallax. */
+.thing.anchor-bottom { translate: 0 -100%; }
+
 /* ---------- groups: things inside a thing ----------
    A thing inside another thing is placed from the outer thing's top-left,
    so moving the outer --x/--y moves everything inside together.
@@ -147,6 +152,7 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
     .world .strip { --v: calc(var(--u) * var(--mstretch, var(--stretch))); }
     .world > .thing { top: calc(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u)); }
     .thing { scale: var(--small-scale, 1); }
+    .thing.anchor-bottom { translate: none; }
 }
 img.thing { height: auto; }
 .pixel { image-rendering: pixelated; }
@@ -423,4 +429,9 @@ a.thing, [data-click] { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
     .drift { animation: none; }
     [data-reveal] { transition: none; }
+}
+
+/* flower illustrations, toned down: less saturated, slightly warmer, whiter paper */
+.flower {
+    filter: saturate(0.7) url(#warmer) url(#whiter-paper);
 }
