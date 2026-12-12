@@ -243,6 +243,9 @@ a.thing, [data-click] { cursor: pointer; }
         margin: 0 0 calc(40 * var(--u)) calc(var(--phone-margin) * var(--u));
         font-size: max(calc(var(--size, 16) * var(--u) * var(--phone-text)), var(--min, 14px));
     }
+    /* <span class="br">&#10;</span> in a place heading breaks the line on desktop only;
+       on phones the heading stays on one line, the break becoming a wide space */
+    .photos .place > pre .br { white-space: normal; padding-left: 0.3em; }
     .photos .place > .photo {
         --pw: min(var(--phone-photo-max), var(--phone-photo-w) * sqrt(var(--aspect, 0.75) * 4 / 3));
         width: calc(var(--pw) * var(--u));
@@ -331,7 +334,33 @@ a.thing, [data-click] { cursor: pointer; }
    Default label color, size and smallest size are set on .photos, so a place or a photo
    can override them. */
 .photos { --text-tip-color: #303655; --text-tip-size: 18; --text-tip-min: 10px; }
+/* desktop: labels of photos with class="on-map" (their label sits over the map) get a
+   half-transparent backing in the background's color at that place (--place-bg on each
+   place), so they stay readable */
+@media (min-width: 701px) {
+    .photos .place[style*="--place-bg"] > .photo.on-map {
+        --text-tip-bg: color-mix(in srgb, var(--place-bg) 50%, transparent);
+        --text-tip-pad: 4;
+    }
+}
 .photo > img { display: block; width: 100%; height: auto; }
+
+/* maps behind each place's photos (images/places/<place>/map.svg). How faint they are is
+   set in the SVG files themselves (the fill and stroke opacity of the heading color).
+   --x/--y/--w place them like any thing. On phones each map sits between its place's heading and photos, like a
+   large image against the right edge. On a map:
+     --phone-map-w:1200      its width (1440 = the screen)
+     --phone-map-shift:-250  moves it (and everything after it) that many units up
+                             (negative) or down, e.g. to tuck an empty part behind the heading
+     --phone-map-gap:-150    space between it and the first photo (negative: the photo overlaps it) */
+.place > .map { pointer-events: none; }
+@media (max-width: 700px) {
+    .photos .place > .map {
+        position: relative; z-index: 0;
+        width: calc(var(--phone-map-w, 1200) * var(--u));
+        margin: calc(var(--phone-map-shift, 0) * var(--u)) 0 calc(var(--phone-map-gap, -150) * var(--u)) auto;
+    }
+}
 @media (hover: none), (max-width: 700px) {
     .photo:hover::before { visibility: hidden; }
     .photo.tip-on::before { visibility: visible; }
