@@ -7,9 +7,10 @@
 
 :root {
     --design-width: 1440;
-    --grain: 0.65;          /* film grain strength, 0 turns it off */
+    --grain: 0.4;           /* film grain strength, 0 turns it off */
     --ink: #f1ecc9;         /* default text color */
-    /* grain: two noise tiles of different odd sizes on top of each other, so the
+    --phone-stretch: 2;     /* phones: default vertical stretch of every strip (see small screens) */
+    /* noise for .grainy: two tiles of different odd sizes on top of each other, so the
        pattern never visibly repeats. The .grainy background-size uses the same 263 / 397. */
     --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='263' height='263'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
              url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='397' height='397'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
@@ -38,7 +39,7 @@ a, a:visited { color: inherit; }
 
 /* ---------- backdrop: strips stacked top to bottom ----------
    The strips set the height of the world.
-   <div class="strip" style="--h:900; background: ..."></div>   gradient
+   <div class="strip" style="--h:900; --from:#3f9fca; --to:#33635e"></div>   gradient, top to bottom
    <img class="strip" src="..." width="1440" height="900">      image slice
 
    Layering strips:
@@ -46,7 +47,7 @@ a, a:visited { color: inherit; }
                    (everything below moves up too, so the world gets shorter)
    --fade-top:200     the top 200 units fade in from transparent
    --fade-bottom:200  the bottom 200 units fade out to transparent
-   --z:1              put this strip on top of its neighbours
+   --z:1              put this strip on top of its neighbors
                       (by default a later strip sits on top of an earlier one)
 
    Later strip fades in over the one above:   2nd strip  --overlap:250; --fade-top:250
@@ -62,7 +63,23 @@ a, a:visited { color: inherit; }
     width: 100%;
     height: calc(var(--h) * var(--v));
     margin-top: calc(var(--overlap, 0) * var(--v) * -1);
-    background-size: 100% 100%;
+}
+/* gradient strips: the fades are part of the gradient itself (transparent at the very
+   top and bottom), which is much cheaper to redraw when zooming than a mask */
+div.strip {
+    --top: calc(var(--fade-top, 0) * var(--v));
+    --bottom: calc(100% - var(--fade-bottom, 0) * var(--v));
+    background: linear-gradient(transparent,
+        color-mix(in srgb, var(--from), var(--to) calc(var(--fade-top, 0) / var(--h) * 100%)) var(--top),
+        color-mix(in srgb, var(--from), var(--to) calc(100% - var(--fade-bottom, 0) / var(--h) * 100%)) var(--bottom),
+        transparent);
+}
+/* world.js sets an image strip's --h from its proportions; when stretched taller on
+   phones it fills the height and crops the sides instead of squashing.
+   Its fades are a mask, since an image can't carry them itself. */
+img.strip {
+    height: calc(var(--h) * var(--v));
+    object-fit: cover;
     --fades: linear-gradient(transparent,
         #000 calc(var(--fade-top, 0) * var(--v)),
         #000 calc(100% - var(--fade-bottom, 0) * var(--v)),
@@ -70,9 +87,6 @@ a, a:visited { color: inherit; }
     -webkit-mask-image: var(--fades);
     mask-image: var(--fades);
 }
-/* world.js sets an image strip's --h from its proportions; when stretched taller on
-   phones it fills the height and crops the sides instead of squashing */
-img.strip { height: calc(var(--h) * var(--v)); object-fit: cover; }
 
 /* ---------- things: anything placed in the world ----------
    style="--x:320; --y:1800"      top-left corner, in units from the world's top-left
@@ -123,10 +137,15 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
 .thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--min, 14px)); }
 
 @media (max-width: 700px) {
-    /* phones: vertical spacing and strip heights x2, so scenes spread over more
-       scrolling instead of several transitions fitting on one screen.
-       Sizes of things and the layout inside groups don't change. 1 = off. */
-    :root { --stretch: 2; }
+    /* phones: strips are --phone-stretch times taller (set at the top), so scenes spread
+       over more scrolling. A strip with its own --mstretch:1.5 uses that instead; its
+       overlap and fades stretch with it. Things directly in the world move with the strip
+       they sit in: world.js works out their phone position (--py) from their --y, or from
+       --my if given (a desktop-style --y used only on phones). Sizes of things and the
+       layout inside groups don't change. 1 = off. */
+    :root { --stretch: var(--phone-stretch); }
+    .world .strip { --v: calc(var(--u) * var(--mstretch, var(--stretch))); }
+    .world > .thing { top: calc(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u)); }
     .thing { scale: var(--small-scale, 1); }
 }
 img.thing { height: auto; }
@@ -178,7 +197,25 @@ a.thing, [data-click] { cursor: pointer; }
     .books:has(> .book:nth-child(2):last-child) { --card: 620; }
 }
 
+/* ---------- photos: places sections ----------
+   <div class="thing photos">  holds one <div class="thing place"> per city.
+   Each place: --x/--y inside .photos, --w x --h its size (the box around its photos).
+   Each photo: its own --x/--y inside its place.
+   Phones: each place keeps its collage but ignores its --x/--y; the places are
+   centered and stacked top to bottom, --place-gap units apart, and everything in
+   them is --photo-scale times bigger (2 = twice the desktop size). */
+
+@media (max-width: 700px) {
+    .thing.photos {
+        display: flex; flex-direction: column; align-items: center;
+        gap: calc(var(--place-gap, 160) * var(--u));
+    }
+    .photos .place { position: relative; left: auto; top: auto; height: calc(var(--h) * var(--u)); }
+    .photos .place, .photos .place * { --u: calc(100cqw / var(--design-width) * var(--photo-scale, 2)); }
+}
+
 /* ---------- projects: hover label + click-open info box ----------
+   (photos use the same hover label, see after the label rules below) 
    <div class="thing project" data-text-tip="short title" style="--x:700; --y:1500">
        <pre>ascii or <img> or anything: the thing itself</pre>
        <div class="thing info" style="--x:-40; --y:-30; --w:560; --h:420;
@@ -206,7 +243,7 @@ a.thing, [data-click] { cursor: pointer; }
 .project:hover, .project:focus-visible { z-index: 800; }
 .project.open { z-index: 1100; }   /* above the page grain (1000), box and project together */
 
-.project[data-text-tip]::before {
+[data-text-tip]::before {
     content: attr(data-text-tip);
     position: absolute;
     left: calc(var(--text-tip-x, 0) * var(--u));
@@ -215,14 +252,26 @@ a.thing, [data-click] { cursor: pointer; }
     padding: calc(var(--text-tip-pad, 0) * var(--u));
     font-size: max(calc(var(--text-tip-size, 16) * var(--u)), var(--text-tip-min, 14px));
     line-height: 1.2;
-    white-space: nowrap;
+    white-space: pre;              /* one line, breaking only at &#10; in the text */
     color: var(--text-tip-color, inherit);
     background: var(--text-tip-bg, none);
     pointer-events: none;
     visibility: hidden;
 }
-.project:hover::before, .project:focus-visible::before { visibility: visible; }
+[data-text-tip]:hover::before, .project:focus-visible::before { visibility: visible; }
 @media (hover: none), (max-width: 700px) { .project[data-text-tip]::before { display: none; } }
+
+/* photos use the same label (data-text-tip and the --text-tip-* settings above).
+   Desktop: shows on hover. Phones and touch screens: a tap turns it on or off
+   (world.js adds .tip-on), any number at once.
+   Default label color, size and smallest size are set on .photos, so a place or a photo
+   can override them. */
+.photos { --text-tip-color: #303655; --text-tip-size: 18; --text-tip-min: 10px; }
+.photo > img { display: block; width: 100%; height: auto; }
+@media (hover: none), (max-width: 700px) {
+    .photo:hover::before { visibility: hidden; }
+    .photo.tip-on::before { visibility: visible; }
+}
 
 .info {
     display: none;
@@ -255,6 +304,7 @@ a.thing, [data-click] { cursor: pointer; }
 [data-reveal] { opacity: 0; transition: opacity 0.6s; }
 [data-reveal].in-view { opacity: 1; }
 
+
 /* ---------- grain overlay ---------- */
 
 .grain {
@@ -263,8 +313,11 @@ a.thing, [data-click] { cursor: pointer; }
     z-index: 1000;
     pointer-events: none;
     opacity: var(--grain);
-    mix-blend-mode: overlay;
-    background-image: var(--noise);
+    /* white and black specks drawn as they are, without blending into the page,
+       so zooming doesn't make the browser redraw everything under them. Two tiles
+       of different odd sizes on top of each other, so the pattern never visibly repeats. */
+    background-image: url("images/grain263.webp"), url("images/grain397.webp");
+    background-size: 263px 263px, 397px 397px;
 }
 
 /* ---------- grain on one element ----------
@@ -295,7 +348,7 @@ a.thing, [data-click] { cursor: pointer; }
 
 /* ---------- parallax ----------
    data-parallax="0.3" (world.js copies it into --parallax). The browser moves the
-   element in step with the scroll itself, so it stays smooth on phones. Same maths as
+   element in step with the scroll itself, so it stays smooth on phones. Same math as
    the JS fallback: exactly at its placed position in the middle of the screen. */
 
 @supports (animation-timeline: view()) {

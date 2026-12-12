@@ -91,6 +91,22 @@ document.addEventListener('keydown', e => {
 phone.addEventListener('change', closeProject);
 addEventListener('resize', () => { if (open && phone.matches) place(); });
 
+// ---------- photo labels ----------
+// class="photo" with data-text-tip: on phones and touch screens a tap turns its
+// label on or off (.tip-on). Any number can be on at once. Desktop uses hover (world.css).
+// Photos with the same data-tip-group="name" turn on and off together.
+const tapTips = matchMedia('(hover: none), (max-width: 700px)');
+document.addEventListener('click', e => {
+    const photo = e.target.closest('.photo[data-text-tip]');
+    if (!photo || !tapTips.matches) return;
+    const on = !photo.classList.contains('tip-on');
+    const group = photo.dataset.tipGroup;
+    const photos = group
+        ? document.querySelectorAll(`.photo[data-tip-group="${CSS.escape(group)}"]`)
+        : [photo];
+    for (const p of photos) p.classList.toggle('tip-on', on);
+});
+
 // ---------- frames ----------
 // world.next(el) shows the next frame; usable from actions too.
 world.next = el => {
@@ -125,6 +141,48 @@ for (const img of document.querySelectorAll('img.strip')) {
     if (w && h) set(w, h);
     else if (img.complete) set(img.naturalWidth, img.naturalHeight);
     else img.addEventListener('load', () => set(img.naturalWidth, img.naturalHeight), { once: true });
+}
+
+// ---------- phone stretch, strip by strip ----------
+// On phones each strip is --mstretch (or --phone-stretch) times taller. This finds
+// where each strip starts on desktop and on phones, then gives every thing directly
+// in the world its phone position (--py), in units: a thing a third of the way between
+// two strips' tops stays a third of the way between them. --my is used instead of
+// --y when given. Without this, world.css falls back to --y times --phone-stretch.
+const stretchToPhone = () => {
+    const css = el => name => parseFloat(getComputedStyle(el).getPropertyValue(name));
+    const base = css(document.documentElement)('--phone-stretch') || 1;
+    const strips = [...document.querySelectorAll('.backdrop > .strip')];
+    // tops of each strip: [desktop, phone], plus a last entry for the end of the last strip
+    const tops = [];
+    let desk = 0, ph = 0, last = base;
+    for (const strip of strips) {
+        const get = css(strip);
+        const h = get('--h'), overlap = get('--overlap') || 0;
+        const m = get('--mstretch') || base;
+        if (!h) return;                         // an image strip still loading: wait for it
+        desk -= overlap; ph -= overlap * m;
+        tops.push([desk, ph]);
+        desk += h; ph += h * m; last = m;
+    }
+    tops.push([desk, ph]);
+    const end = tops.length - 1;
+    const toPhone = y => {
+        if (y >= tops[end][0]) return tops[end][1] + (y - tops[end][0]) * last;   // below the backdrop
+        let i = end - 1;
+        while (i > 0 && y < tops[i][0]) i--;
+        const [d0, p0] = tops[i], [d1, p1] = tops[i + 1];
+        return d1 > d0 ? p0 + (y - d0) * (p1 - p0) / (d1 - d0) : p0;
+    };
+    for (const el of document.querySelectorAll('.world > .thing')) {
+        const get = css(el);
+        const y = isNaN(get('--my')) ? get('--y') : get('--my');
+        if (!isNaN(y)) el.style.setProperty('--py', toPhone(y));
+    }
+};
+stretchToPhone();
+for (const img of document.querySelectorAll('img.strip')) {
+    if (!img.complete) img.addEventListener('load', stretchToPhone, { once: true });
 }
 
 // ---------- reveal ----------
