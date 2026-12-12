@@ -201,7 +201,7 @@ a.thing, [data-click] { cursor: pointer; }
 .books .title { font-weight: 500; font-size: max(calc(17.6 * var(--u)), 14.5px); line-height: 1.2; }
 
 @media (max-width: 700px) {
-    .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
+    .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
     .books:has(> .book:nth-child(2):last-child) { --card: 620; }
 }
 
