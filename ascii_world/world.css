@@ -461,8 +461,3 @@ a.thing, [data-click] { cursor: pointer; }
     .drift { animation: none; }
     [data-reveal] { transition: none; }
 }
-
-/* flower illustrations, toned down: less saturated, slightly warmer, whiter paper */
-.flower {
-    filter: saturate(0.7) url(#warmer) url(#whiter-paper);
-}
