@@ -96,6 +96,12 @@ addEventListener('resize', () => { if (open && phone.matches) place(); });
 // label on or off (.tip-on). Any number can be on at once. Desktop uses hover (world.css).
 // Photos with the same data-tip-group="name" turn on and off together.
 const tapTips = matchMedia('(hover: none), (max-width: 700px)');
+// each photo's shape (--aspect, width / height of its img), for the phone layout in world.css
+for (const photo of document.querySelectorAll('.photo')) {
+    const img = photo.querySelector('img');
+    const w = +img?.getAttribute('width'), h = +img?.getAttribute('height');
+    if (w && h) photo.style.setProperty('--aspect', w / h);
+}
 document.addEventListener('click', e => {
     const photo = e.target.closest('.photo[data-text-tip]');
     if (!photo || !tapTips.matches) return;

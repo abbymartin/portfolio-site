@@ -201,17 +201,73 @@ a.thing, [data-click] { cursor: pointer; }
    <div class="thing photos">  holds one <div class="thing place"> per city.
    Each place: --x/--y inside .photos, --w x --h its size (the box around its photos).
    Each photo: its own --x/--y inside its place.
-   Phones: each place keeps its collage but ignores its --x/--y; the places are
-   centered and stacked top to bottom, --place-gap units apart, and everything in
-   them is --photo-scale times bigger (2 = twice the desktop size). */
+   Phones: the places stack top to bottom, --place-gap units apart. In each place the
+   heading comes first, then the photos in a column, alternating left and right:
+     --phone-photo-w     width of a 3:4 portrait photo (1440 = the screen's width);
+                         other shapes get the same area, so wide photos come out wider
+                         (world.js gives each photo its --aspect from its img size)
+     --phone-photo-max   widest a photo gets, leaving room for its label
+     --phone-overlap     how far each photo slides up over the one above
+     --phone-margin      space between a photo and the screen's edge
+     --phone-label-gap   space between a photo and its label, which sits in the
+                         empty space beside it and wraps to fit. &#10; breaks in
+                         data-text-tip are ignored here; data-text-tip-phone="..."
+                         on a photo replaces its label on phones, &#10; breaks kept
+     --phone-label-drop  how far below the photo above a label starts (photos after
+                         the first in each place; the first one's label starts 20 down)
+     --phone-text        size of headings and labels, times their desktop size
+     --tip-hint          shown where a label goes while it's off, so people know to tap
+   Units are the same as everywhere else: 1440 = the screen's width. */
 
 @media (max-width: 700px) {
     .thing.photos {
-        display: flex; flex-direction: column; align-items: center;
+        display: flex; flex-direction: column;
         gap: calc(var(--place-gap, 160) * var(--u));
+        --phone-photo-w: 800; --phone-photo-max: 1000; --phone-overlap: 140; --phone-margin: 60;
+        --phone-label-gap: 30; --phone-label-drop: 120; --phone-text: 2.9;
+        --tip-hint: "★";
     }
-    .photos .place { position: relative; left: auto; top: auto; height: calc(var(--h) * var(--u)); }
-    .photos .place, .photos .place * { --u: calc(100cqw / var(--design-width) * var(--photo-scale, 2)); }
+    .photos .place { position: relative; inset: auto; width: auto; height: auto;
+                     display: flex; flex-direction: column; }
+    .photos .place > .thing { position: relative; inset: auto; }
+    .photos .place > pre {
+        order: -1;
+        margin: 0 0 calc(40 * var(--u)) calc(var(--phone-margin) * var(--u));
+        font-size: max(calc(var(--size, 16) * var(--u) * var(--phone-text)), var(--min, 14px));
+    }
+    .photos .place > .photo {
+        --pw: min(var(--phone-photo-max), var(--phone-photo-w) * sqrt(var(--aspect, 0.75) * 4 / 3));
+        width: calc(var(--pw) * var(--u));
+        margin-left: calc(var(--phone-margin) * var(--u));
+    }
+    .photos .place > .photo:nth-of-type(even) {
+        margin-left: auto;
+        margin-right: calc(var(--phone-margin) * var(--u));
+    }
+    .photos .place > .photo + .photo { margin-top: calc(var(--phone-overlap) * var(--u) * -1); }
+    .photos .photo::before {
+        top: calc((var(--phone-overlap) + 20) * var(--u));   /* below the photo above */
+        left: calc(100% + var(--phone-label-gap) * var(--u));
+        width: calc((var(--design-width) - var(--pw) - 2 * var(--phone-margin) - var(--phone-label-gap)) * var(--u));
+        white-space: normal;
+        font-size: max(calc(var(--text-tip-size, 16) * var(--u) * var(--phone-text)), var(--text-tip-min, 14px));
+    }
+    .photos .place > .photo + .photo::before {
+        top: calc((var(--phone-overlap) + var(--phone-label-drop)) * var(--u));
+    }
+    .photos .photo[data-text-tip-phone]::before {
+        content: attr(data-text-tip-phone);
+        white-space: pre-line;
+    }
+    .photos .photo[data-text-tip]:not([data-text-tip=""]):not(.tip-on)::before {
+        content: var(--tip-hint);
+        visibility: visible;
+    }
+    .photos .photo:nth-of-type(even)::before {
+        left: auto;
+        right: calc(100% + var(--phone-label-gap) * var(--u));
+        text-align: right;
+    }
 }
 
 /* ---------- projects: hover label + click-open info box ----------

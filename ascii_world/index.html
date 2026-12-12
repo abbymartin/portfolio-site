@@ -56,6 +56,7 @@
                        phones / touch: tap toggles it, any number at once
                        &#10; in the label text starts a new line
                        data-tip-group="name": photos with the same name toggle together on phones
+                       data-text-tip-phone="...": the label on phones (they ignore &#10; in data-text-tip)
 -->
 
 <body>
@@ -71,7 +72,7 @@
             <div class="strip" style="--h:800; --from:#33635e; --to:#356e50; --overlap:200; --fade-top: 200"></div>
             <div class="strip" style="--h:1000; --from:#356e50; --to:#98b780; --overlap:200; --fade-top: 200"></div>
             <div class="strip" style="--h:1500; --from:#98b780; --to:#65a1a8; --overlap:200; --fade-top: 200; --mstretch:2.83"></div>
-            <div class="strip" style="--h:1800; --from:#65a1a8; --to:#5e76a5; --overlap:200; --fade-top: 200; --mstretch:2.83"></div>
+            <div class="strip" style="--h:1800; --from:#65a1a8; --to:#5e76a5; --overlap:200; --fade-top: 200; --mstretch:11.31"></div>
         </div>
 
         <!-- plain text -->
@@ -232,59 +233,59 @@
              Each section's --x/--y counts from the places top-left, each photo's from its section's.
              Phones: everything becomes one centered vertical stack (world.css) -->
 
-        <pre class="thing text heading" style="--x:80; --y:4700; --my:4500; --size:38; --min:25px; color:#303655; text-decoration: underline;">
+        <pre class="thing text heading" style="--x:80; --y:4620; --my:4500; --size:38; --min:25px; color:#303655; text-decoration: underline;">
 <strong>places</strong></pre>
-        <pre class="thing text heading" style="--x:100; --y:4750; --my:4550; --size:22; --min:16px; color:#303655;">
-where I've lived at least 3 months</pre>
+        <pre class="thing text heading" style="--x:100; --y:4670; --my:4550; --size:22; --min:16px; color:#303655;">
+where I've lived for at least 3 months</pre>
 
         <div class="thing photos" style="--x:0; --y:4850; --my:4650; --w:1440; --place-gap:240">
-            <div class="thing place" style="--x:80; --y:-20; --w:665; --h:622">
-                <div class="thing photo" data-text-tip="Shenandoah National Park" style="--x:315; --y:25; --w:350; --text-tip-x:8; --text-tip-y:-25"><img src="images/places/dc/shenandoah.webp" width="1600" height="1200" loading="lazy" alt="shenandoah national park"></div>
-                <div class="thing photo" style="--x:40; --y:10; --w:240;"><img src="images/places/dc/washington-monument.webp" width="1200" height="1600" loading="lazy" alt="washington monument"></div>
-                <div class="thing photo" data-text-tip="Great Falls" style="--x:0; --y:280; --w:360; --text-tip-x:5; --text-tip-y:5"><img src="images/places/dc/great-falls.webp" width="1600" height="1200" loading="lazy" alt="great falls"></div>
-                <div class="thing photo" data-text-tip="beautifully brutalist DC Metro" style="--x:370; --y:270; --w:250; --text-tip-x:0; --text-tip-y:330"><img src="images/places/dc/dc-metro.webp" width="1225" height="1600" loading="lazy" alt="dc metro"></div>
-                <pre class="thing text heading" style="--x:160; --y:570; --size:24; --min:12px; color:#303655">
+            <div class="thing place" style="--x:82; --y:-46; --w:650; --h:692">
+                <div class="thing photo" data-text-tip="Shenandoah National Park" style="--x:300; --y:58; --w:350; --text-tip-x:8; --text-tip-y:-25"><img src="images/places/dc/shenandoah.webp" width="1600" height="1200" loading="lazy" alt="shenandoah national park"></div>
+                <div class="thing photo" style="--x:40; --y:0; --w:240;"><img src="images/places/dc/washington-monument.webp" width="1200" height="1600" loading="lazy" alt="washington monument"></div>
+                <div class="thing photo" data-text-tip="Great Falls" style="--x:0; --y:340; --w:360; --text-tip-x:5; --text-tip-y:5"><img src="images/places/dc/great-falls.webp" width="1600" height="1200" loading="lazy" alt="great falls"></div>
+                <div class="thing photo" data-text-tip="beautifully brutalist DC Metro" data-text-tip-phone="beautifully brutalist&#10;DC Metro" style="--x:380; --y:340; --w:250; --text-tip-x:0; --text-tip-y:330"><img src="images/places/dc/dc-metro.webp" width="1225" height="1600" loading="lazy" alt="dc metro"></div>
+                <pre class="thing text heading" style="--x:160; --y:625; --size:24; --min:12px; color:#303655">
 <strong>Virginia/DC 🏠</strong></pre>
             </div>
-            <div class="thing place" style="--x:840; --y:469; --w:555; --h:611">
+            <div class="thing place" style="--x:816; --y:448; --w:584; --h:686">
                 
-                <div class="thing photo" data-text-tip="30th-floor view" style="--x:30; --y:45; --w:294; --text-tip-x:4; --text-tip-y:4"><img src="images/places/atl/30th-floor-view.webp" width="1600" height="1418" loading="lazy" alt="atlanta traffic"></div>
-                <div class="thing photo" data-text-tip="Go Jackets! 🐝" style="--x:200; --y:265; --w:240; --text-tip-x:0; --text-tip-y:324"><img src="images/places/atl/tech-tower.webp" width="1200" height="1600" loading="lazy" alt="tech tower"></div>
-                <div class="thing photo" data-text-tip="Tech Green" style="--x:315; --y:15; --w:240; --text-tip-x:130; --text-tip-y:8"><img src="images/places/atl/tech-green.webp" width="1200" height="1600" loading="lazy" alt="tech green"></div>
-                <div class="thing photo" data-text-tip="Beltline bear" style="--x:0; --y:325; --w:240; --text-tip-x:10; --text-tip-y:220"><img src="images/places/atl/beltline-bear.webp" width="1600" height="1442" loading="lazy" alt="beltline bear sculpture"></div>
-                <pre class="thing text heading" style="--x:30; --y:0; --size:24; --min:12px; color:#303655">
+                <div class="thing photo" data-text-tip="30th-floor view" style="--x:30; --y:59; --w:294; --text-tip-x:4; --text-tip-y:4"><img src="images/places/atl/30th-floor-view.webp" width="1600" height="1418" loading="lazy" alt="atlanta traffic"></div>
+                <div class="thing photo" data-text-tip="Go Jackets! 🐝" style="--x:260; --y:340; --w:240; --text-tip-x:0; --text-tip-y:324"><img src="images/places/atl/tech-tower.webp" width="1200" height="1600" loading="lazy" alt="tech tower"></div>
+                <div class="thing photo" data-text-tip="Tech Green" style="--x:344; --y:0; --w:240; --text-tip-x:130; --text-tip-y:8"><img src="images/places/atl/tech-green.webp" width="1200" height="1600" loading="lazy" alt="tech green"></div>
+                <div class="thing photo" data-text-tip="Beltline bear" style="--x:0; --y:340; --w:240; --text-tip-x:10; --text-tip-y:220"><img src="images/places/atl/beltline-bear.webp" width="1600" height="1442" loading="lazy" alt="beltline bear sculpture"></div>
+                <pre class="thing text heading" style="--x:30; --y:18; --size:24; --min:12px; color:#303655">
 <strong>Atlanta</strong>  2023-2027</pre>
             </div>
-            <div class="thing place" style="--x:65; --y:908; --w:575; --h:664">
-                <div class="thing photo" data-text-tip="F1 Spanish GP" style="--x:0; --y:70; --w:305; --text-tip-x:4; --text-tip-y:4"><img src="images/places/bcn/f1-spanish-gp.webp" width="1600" height="1318" loading="lazy" alt="photo from barcelona"></div>
-                <div class="thing photo" data-text-tip="View from Montjuïc" style="--x:335; --y:310; --w:240; --text-tip-x:80; --text-tip-y:325"><img src="images/places/bcn/montjuic-view.webp" width="1200" height="1600" loading="lazy" alt="photo from barcelona"></div>
-                <div class="thing photo" style="--x:285; --y:40; --w:240;"><img src="images/places/bcn/street.webp" width="1200" height="1600" loading="lazy" alt="photo from barcelona"></div>
-                <div class="thing photo" data-text-tip="View from Montserrat&#10;one of my favorite hikes ever" style="--x:35; --y:335; --w:277; --text-tip-x:0; --text-tip-y:285"><img src="images/places/bcn/montserrat.webp" width="1440" height="1439" loading="lazy" alt="Montserrat"></div>
-                <pre class="thing text heading" style="--x:0; --y:0; --size:24; --min:12px; color:#303655">
+            <div class="thing place" style="--x:56; --y:899; --w:565; --h:687">
+                <div class="thing photo" data-text-tip="F1 Spanish GP" style="--x:0; --y:69; --w:305; --text-tip-x:4; --text-tip-y:4"><img src="images/places/bcn/f1-spanish-gp.webp" width="1600" height="1318" loading="lazy" alt="photo from barcelona"></div>
+                <div class="thing photo" data-text-tip="View from Montjuïc" style="--x:325; --y:340; --w:240; --text-tip-x:80; --text-tip-y:325"><img src="images/places/bcn/montjuic-view.webp" width="1200" height="1600" loading="lazy" alt="photo from barcelona"></div>
+                <div class="thing photo" style="--x:325; --y:0; --w:240;"><img src="images/places/bcn/street.webp" width="1200" height="1600" loading="lazy" alt="photo from barcelona"></div>
+                <div class="thing photo" data-text-tip="View from Montserrat&#10;one of my favorite hikes ever" style="--x:28; --y:340; --w:277; --text-tip-x:0; --text-tip-y:285"><img src="images/places/bcn/montserrat.webp" width="1440" height="1439" loading="lazy" alt="Montserrat"></div>
+                <pre class="thing text heading" style="--x:0; --y:1; --size:24; --min:12px; color:#303655">
 <strong>Barcelona, Spain</strong>&#10;Summer 2024</pre>
             </div>
-            <div class="thing place" style="--x:744; --y:1435; --w:676; --h:632">
-                <div class="thing photo" data-text-tip="Chautauqua Park" style="--x:0; --y:25; --w:342; --text-tip-x:8; --text-tip-y:-25"><img src="images/places/boulder/chautauqua-park.webp" width="1600" height="1051" loading="lazy" alt="chautauqua park"></div>
-                <div class="thing photo" data-text-tip="Rocky Mountain&#10;National Park" data-tip-group="rmnp" style="--x:216; --y:249; --w:240; --text-tip-x:255; --text-tip-y:100"><img src="images/places/boulder/rmnp-view.webp" width="1200" height="1600" loading="lazy" alt="rocky mountain national park view"></div>
-                <div class="thing photo" data-text-tip="Rocky Mountain&#10;National Park" data-tip-group="rmnp" style="--x:336; --y:79; --w:340; --text-tip-x:135; --text-tip-y:270"><img src="images/places/boulder/rmnp-alpine-lake.webp" width="1600" height="1200" loading="lazy" alt="alpine lake"></div>
-                <div class="thing photo" data-text-tip="Boulder has a teahouse from&#10;its sister city in Tajikistan" style="--x:11; --y:264; --w:240; --text-tip-x:0; --text-tip-y:324"><img src="images/places/boulder/teahouse.webp" width="1200" height="1600" loading="lazy" alt="teahouse"></div>
-                <pre class="thing text heading" style="--x:356; --y:21; --size:24; --min:12px; color:#303655">
+            <div class="thing place" style="--x:798; --y:1365; --w:602; --h:708">
+                <div class="thing photo" data-text-tip="Chautauqua Park" style="--x:0; --y:95; --w:342; --text-tip-x:4; --text-tip-y:4"><img src="images/places/boulder/chautauqua-park.webp" width="1600" height="1051" loading="lazy" alt="chautauqua park"></div>
+                <div class="thing photo" data-text-tip="Rocky Mountain&#10;National Park" data-tip-group="rmnp" style="--x:362; --y:0; --w:240; --text-tip-x:-101; --text-tip-y:600"><img src="images/places/boulder/rmnp-view.webp" width="1200" height="1600" loading="lazy" alt="rocky mountain national park view"></div>
+                <div class="thing photo" data-text-tip="Rocky Mountain&#10;National Park" data-tip-group="rmnp" style="--x:261; --y:340; --w:340; --text-tip-x:0; --text-tip-y:260"><img src="images/places/boulder/rmnp-alpine-lake.webp" width="1600" height="1200" loading="lazy" alt="alpine lake"></div>
+                <div class="thing photo" data-text-tip="Boulder has a teahouse from&#10;its sister city in Tajikistan" style="--x:1; --y:340; --w:240; --text-tip-x:0; --text-tip-y:324"><img src="images/places/boulder/teahouse.webp" width="1200" height="1600" loading="lazy" alt="teahouse"></div>
+                <pre class="thing text heading" style="--x:0; --y:27; --size:24; --min:12px; color:#303655">
 <strong>Boulder, CO</strong>&#10;Summer 2025</pre>
             </div>
-            <div class="thing place" style="--x:105; --y:1891; --w:635; --h:638">
-                <div class="thing photo" style="--x:0; --y:35; --w:240"><img src="images/places/boston/copley-square.webp" width="1200" height="1600" loading="lazy" alt="photo from boston"></div>
-                <div class="thing photo" data-text-tip="why did the turkey cross the road?" style="--x:295; --y:50; --w:240; --text-tip-x:0; --text-tip-y:-24"><img src="images/places/boston/wild-turkey.webp" width="1200" height="1600" loading="lazy" alt="photo from boston"></div>
-                <div class="thing photo" style="--x:275; --y:260; --w:360"><img src="images/places/boston/charles-river.webp" width="1600" height="1200" loading="lazy" alt="photo from boston"></div>
-                <div class="thing photo" data-text-tip="Isabella Stewart Gardner Museum" style="--x:45; --y:290; --w:240; --text-tip-x:0; --text-tip-y:326"><img src="images/places/boston/gardner-museum.webp" width="1200" height="1600" loading="lazy" alt="photo from boston"></div>
-                <pre class="thing text heading" style="--x:0; --y:0; --size:24; --min:12px; color:#303655">
+            <div class="thing place" style="--x:56; --y:1799; --w:620; --h:729">
+                <div class="thing photo" style="--x:60; --y:41; --w:240"><img src="images/places/boston/copley-square.webp" width="1200" height="1600" loading="lazy" alt="photo from boston"></div>
+                <div class="thing photo" data-text-tip="why did the turkey cross the road?" style="--x:320; --y:41; --w:240; --text-tip-x:0; --text-tip-y:-24"><img src="images/places/boston/wild-turkey.webp" width="1200" height="1600" loading="lazy" alt="photo from boston"></div>
+                <div class="thing photo" style="--x:260; --y:381; --w:360"><img src="images/places/boston/charles-river.webp" width="1600" height="1200" loading="lazy" alt="photo from boston"></div>
+                <div class="thing photo" data-text-tip="Isabella Stewart Gardner Museum" style="--x:0; --y:381; --w:240; --text-tip-x:0; --text-tip-y:326"><img src="images/places/boston/gardner-museum.webp" width="1200" height="1600" loading="lazy" alt="photo from boston"></div>
+                <pre class="thing text heading" style="--x:60; --y:0; --size:24; --min:12px; color:#303655">
 <strong>Boston</strong>  Fall 2025</pre>
             </div>
-            <div class="thing place" style="--x:760; --y:2329; --w:570; --h:674">
-                <div class="thing photo" data-text-tip="Fort Tryon Park&#10;(Upper Manhattan)" style="--x:330; --y:45; --w:240; --text-tip-x:4; --text-tip-y:-45"><img src="images/places/nyc/fort-tryon-park.webp" width="1200" height="1600" loading="lazy" alt="fort tryon park"></div>
-                <div class="thing photo" data-text-tip="end of my 17-mile Manhattan&#10;tip-to-tip walk" style="--x:270; --y:305; --w:240; --text-tip-x:50; --text-tip-y:325"><img src="images/places/nyc/statue-of-liberty.webp" width="1200" height="1600" loading="lazy" alt="statue of liberty"></div>
-                <div class="thing photo" style="--x:40; --y:95; --w:240"><img src="images/places/nyc/central-park.webp" width="1200" height="1600" loading="lazy" alt="central park"></div>
-                <div class="thing photo" style="--x:0; --y:395; --w:310"><img src="images/places/nyc/manhattan-view.webp" width="1600" height="1321" loading="lazy" alt="manhattan view"></div>
-                <pre class="thing text heading" style="--x:40; --y:35; --size:24; --min:12px; color:#303655">
+            <div class="thing place" style="--x:753; --y:2253; --w:615; --h:777">
+                <div class="thing photo" data-text-tip="Fort Tryon Park&#10;(Upper Manhattan)" style="--x:300; --y:68; --w:240; --text-tip-x:4; --text-tip-y:-45"><img src="images/places/nyc/fort-tryon-park.webp" width="1200" height="1600" loading="lazy" alt="fort tryon park"></div>
+                <div class="thing photo" data-text-tip="end of my 17-mile Manhattan&#10;tip-to-tip walk" style="--x:330; --y:408; --w:240; --text-tip-x:50; --text-tip-y:325"><img src="images/places/nyc/statue-of-liberty.webp" width="1200" height="1600" loading="lazy" alt="statue of liberty"></div>
+                <div class="thing photo" style="--x:40; --y:68; --w:240"><img src="images/places/nyc/central-park.webp" width="1200" height="1600" loading="lazy" alt="central park"></div>
+                <div class="thing photo" style="--x:0; --y:408; --w:310"><img src="images/places/nyc/manhattan-view.webp" width="1600" height="1321" loading="lazy" alt="manhattan view"></div>
+                <pre class="thing text heading" style="--x:40; --y:0; --size:24; --min:12px; color:#303655">
 <strong>New York City</strong>&#10;Summer 2026</pre>
             </div>
         </div>
