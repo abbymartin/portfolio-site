@@ -400,6 +400,39 @@ a.thing, [data-click] { cursor: pointer; }
 
 /* ---------- grain overlay ---------- */
 
+/* ---------- corner frame (index.html, .corner-frame) ----------
+   ASCII borders on the window's top-right and bottom-left corners, fixed to the window.
+   The bottom-left corner is the top-right one turned 180deg.
+     --frame-arm     how far each arm reaches, across and down (25% of the window's height)
+     --frame-inset   gap between the frame and the window's edges
+   Fades out once the page is scrolled and back in at the very top (index.html adds
+   .scrolled to <html>). */
+.corner-frame {
+    --frame-arm: 25vh;
+    --frame-inset: 0.7em;
+    --frame-line: 1.2em;
+    font: clamp(11px, 1.1vw, 18px) / var(--frame-line) "Fragment Mono", monospace;
+    color: #e4eef5e0;
+    pointer-events: none;
+    transition: opacity 0.1s;                                       /* back at the top: quick */
+}
+.scrolled .corner-frame { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s; }  /* scrolling away: slower fade */
+.corner {
+    position: fixed;
+    z-index: 900;                   /* above the world, below the grain (1000) */
+    top: var(--frame-inset);
+    right: var(--frame-inset);
+    width: var(--frame-arm);
+    height: var(--frame-arm);
+}
+.corner:last-child { top: auto; right: auto; bottom: var(--frame-inset); left: var(--frame-inset); rotate: 180deg; }
+.corner .arm { position: absolute; left: 0; margin: 0; height: var(--frame-line); overflow: hidden; font: inherit; white-space: pre; }
+.corner .across { top: 0; width: 100%; }
+.corner .across span { position: absolute; right: 0; }   /* text anchored to the corner end */
+/* the down arm: laid out across, then turned to run down the right side from just under
+   the across arm, starting at the corner */
+.corner .down { top: var(--frame-line); left: 100%; width: calc(100% - var(--frame-line)); rotate: 90deg; transform-origin: 0 0; }
+
 .grain {
     position: fixed;
     inset: 0;

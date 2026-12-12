@@ -64,6 +64,14 @@
 <body>
     <div class="grain"></div>
 
+    <!-- corner frame: ascii borders on the window's top-right and bottom-left corners,
+         each arm 25% of the window's height long (settings in world.css).
+         Shown only while the page is at the very top. -->
+    <div class="corner-frame" aria-hidden="true">
+        <div class="corner"><pre class="arm across"><span>.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._</span></pre><pre class="arm down">.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._</pre></div>
+        <div class="corner"><pre class="arm across"><span>.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._</span></pre><pre class="arm down">.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._</pre></div>
+    </div>
+
     <main class="world">
 
         <!-- backdrop: strips stack top to bottom and set the world's height -->
@@ -252,6 +260,11 @@ where I've lived for at least 3 months</pre>
 
     <script src="world.js"></script>
     <script>
+        // corner frame: hidden once the page scrolls away from the very top
+        const atTop = () => document.documentElement.classList.toggle('scrolled', scrollY > 0);
+        addEventListener('scroll', atTop, { passive: true });
+        atTop();
+
         // your own click actions go here
         world.actions.grow = el => world.next(el);
 
