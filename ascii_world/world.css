@@ -238,6 +238,7 @@ a.thing, [data-click] { cursor: pointer; }
 }
 
 @media (max-width: 700px) {
+    .books .label, .books .author, .books .artist { font-size: 13.5px; }
     .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
     .books:has(> .book:first-child + .book:last-child),
     .books:has(> .song + .book + .book:last-child) { --card: 620; }
