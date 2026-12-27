@@ -87,6 +87,15 @@ img.strip {
     -webkit-mask-image: var(--fades);
     mask-image: var(--fades);
 }
+/* wider than phones: --zoom-h:1220 on an image strip draws the picture that many units
+   tall, with the extra height off the top, so what's in it (the waterline) sits higher.
+   The strip still ends in the same place, and nothing below it moves. */
+@media (min-width: 701px) {
+    img.strip {
+        height: calc(var(--zoom-h, var(--h)) * var(--v));
+        margin-top: calc((var(--h) - var(--zoom-h, var(--h)) - var(--overlap, 0)) * var(--v));
+    }
+}
 
 /* ---------- things: anything placed in the world ----------
    style="--x:320; --y:1800"      top-left corner, in units from the world's top-left
@@ -108,7 +117,11 @@ img.strip {
    class="text" switches a pre back to Figtree, class="heading" uses Poppins */
 pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
 .thing.text { font-family: "Figtree", sans-serif; }
-.thing.heading { font-family: "Poppins", sans-serif; }
+.thing.heading, .thing .heading { font-family: "Poppins", sans-serif; }
+/* extra space under one line of a pre: <span class="space-below">the line</span> */
+.space-below { display: inline-block; padding-bottom: 0.3em; }
+/* smaller text within a pre: <span class="smaller">some words</span> */
+.smaller { font-size: 0.8em; }
 
 /* class="thing anchor-right": --x is where the thing's RIGHT edge goes, so it grows
    leftwards (top-right corner at --x/--y). For things directly in the world, not
@@ -132,7 +145,8 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
 /* ---------- small screens ----------
    Everything scales down with the window. Two ways to push back on phones:
 
-   class="thing text"      readable text: never smaller than --min (default 14px).
+   class="thing text"      readable text: never smaller than --min (default 14px),
+                           or --mmin on phones if given.
                            ASCII art should NOT get this, so it keeps its shape.
    --small-scale:1.3       below 700px wide, this thing is 30% bigger, image + ascii +
                            grain together, growing from its center. Its --x/--y and
@@ -153,7 +167,13 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
     .world > .thing { left: calc(var(--mx, var(--x)) * var(--u)); }
     .world > .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--mx, var(--x))) * var(--u)); }
     .thing { scale: var(--small-scale, 1); }
+    .thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--mmin, var(--min, 14px))); }
 }
+/* phones held sideways: the left heron moves up so all of it is on screen */
+@media (max-height: 420px) { .left-heron { margin-top: calc(-70 * var(--u)); } }
+/* tablets held upright: the about text moves down, clear of the right heron (the parallax
+   puts it lower in tall windows) */
+@media (min-width: 701px) and (orientation: portrait) { .thing.about-text { margin-top: calc(35 * var(--u)); } }
 img.thing { height: auto; }
 .pixel { image-rendering: pixelated; }
 a.thing, [data-click] { cursor: pointer; }

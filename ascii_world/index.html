@@ -38,7 +38,7 @@
     grain on one image <div class="thing grainy" style="--x..; --w..; --amount:0.6"><img ...></div>
                        add --shape:url(same.png) for cutouts so grain skips transparent areas
                        --blend:soft-light / multiply ... changes how the grain mixes in (default overlay)
-    readable text      class="thing text" never goes below 14px (or --min:16px); not for ascii art
+    readable text      class="thing text" never goes below 14px (or --min:16px; --mmin on phones); not for ascii art
     fonts              body text is Figtree, add class="heading" for Poppins, any <pre> without "text" is Fragment Mono
     bigger on phones   --small-scale:1.3 makes a thing (or a whole group) 30% bigger below 700px wide
     phone position     --mx:100 / --my:4000 on a thing in the world: its --x / --y on phones
@@ -75,7 +75,7 @@
 
         <!-- backdrop: strips stack top to bottom and set the world's height -->
         <div class="backdrop">
-            <img class="strip" src="images/water.webp" width="1280" height="960" alt="blurry water background" style="--h:880; --fade-bottom:289; --z:1; object-position: 50% 100%">
+            <img class="strip" src="images/water.webp" width="1280" height="960" alt="blurry water background" style="--h:880; --zoom-h:1220; --fade-bottom:289; --z:1; object-position: 50% 100%">
             <img class="strip" src="images/gradient1.webp" width="1281" height="1703" alt="" style="--overlap:289">
             <div class="strip" style="--h:1300; --from:#3f9fca; --to:#6f84cc; --overlap:200; --fade-top: 200"></div>
             <div class="strip" style="--h:800; --from:#6f84cc; --to:#a8a5d4; --overlap:200; --fade-top: 200"></div>
@@ -85,26 +85,24 @@
         </div>
 
         <!-- plain text -->
-        <pre class="thing text" style="--x:80; --y:80; --size:32; --min:21px; color:#414a75">
-<strong>abby martin</strong>
+        <pre class="thing text" style="--x:80; --y:30; --my:80; --size:32; --min:21px; color:#414a75">
+<strong class="heading space-below">abby martin</strong>
 <a href="https://github.com/abbymartin">github</a>
 <a href="https://www.linkedin.com/in/abbyvmartin/">linkedin</a></pre>
 
-<pre class="thing text heading anchor-right" style="--x:1320; --y:400; --my:500; --size:36; --min:25px; color:#303655; text-decoration: underline;">
+<pre class="thing text heading anchor-right" style="--x:1320; --y:310; --my:465; --size:36; --min:25px; color:#303655; text-decoration: underline;">
 <strong>about</strong></pre>
-<pre class="thing text heading anchor-right" style="--x:1320; --y:470; --my:580; --size:24; --min:18px; color:#e4eef5e0; text-align:right">
-Georgia Institute of Technology
-BS CS '26
-MS CS '27
-</pre>
 
-<pre class="thing text" style="--x:880; --y:565; --mx:420; --my:683; --size:22; --min:18px; color:#e4eef5e4">
-Interests:
-   computing systems, hpc
+<pre class="thing text about-text" style="--x:900; --y:362; --mx:440; --my:583; --size:22; --min:14px; --mmin:16px; color:#e4eef5e4">
+<span class="space-below">Interests:</span>
+   hpc, operating systems, networks,
    hardware/embedded systems,
    fiber arts (knitting and crochet),
-   crossword construction
-</pre>
+   crossword construction<span style="display:block; margin:1em 0 0 calc(55 * var(--u))"><span class="space-below">🎓 Georgia Tech</span>
+BS CS '26
+    <span class="smaller space-below">systems & architecture + devices</span>
+MS CS '27
+    <span class="smaller">computing systems</span></span></pre>
 
         <!-- flipbook + drift: a bird crossing the sky -->
         <!-- <div class="thing frames drift" data-fps="5" style="--x:-80; --y:300; --size:28; --dx:1600; --dy:-120; --time:30s">
@@ -116,7 +114,7 @@ Interests:
 
         <!-- group: move the heron and its ascii together with the outer --x/--y.
              The inner pre's --x/--y are measured from the group's top-left. -->
-        <div class="thing" data-parallax="0.15" style="--x:200; --y:260; --w:375; --z:1; --small-scale:1.6">
+        <div class="thing left-heron" data-parallax="0.15" style="--x:200; --y:260; --w:375; --z:1; --small-scale:1.6">
             <img src="images/heron1.webp" width="960" alt="flying heron" style="display:block; width:100%; height:auto">
             <pre class="thing" style="--x:38; --y:64; --size:12.5; --z:2; color:#e4eef5; font-weight: 400">
 
@@ -141,7 +139,7 @@ Interests:
         </div>
 
         <!-- group: heron2 + its ascii, moved together by the outer --x/--y -->
-        <div class="thing" data-parallax="0.1" style="--x:900; --y:120; --w:320; --z:1; --small-scale:1.6">
+        <div class="thing" data-parallax="0.1" style="--x:900; --y:60; --my:120; --w:320; --z:1; --small-scale:1.6">
             <img src="images/heron2.webp" width="950" alt="flying heron" style="display:block; width:100%; height:auto">
             <pre class="thing" style="--x:10; --y:55; --size:12; --z:2; color:#e4eef5; font-weight: 400">
           
