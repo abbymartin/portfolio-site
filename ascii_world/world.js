@@ -92,10 +92,11 @@ phone.addEventListener('change', closeProject);
 addEventListener('resize', () => { if (open && phone.matches) place(); });
 
 // ---------- photo labels ----------
-// class="photo" with data-text-tip: on phones and touch screens a tap turns its
-// label on or off (.tip-on). Any number can be on at once. Desktop uses hover (world.css).
+// class="photo" with data-text-tip: on touch screens wider than 700px a tap turns its
+// label on or off (.tip-on). Any number can be on at once. Desktop shows labels on hover
+// and phones always show them (world.css).
 // Photos with the same data-tip-group="name" turn on and off together.
-const tapTips = matchMedia('(hover: none), (max-width: 700px)');
+const tapTips = matchMedia('(hover: none) and (min-width: 701px)');
 // each photo's shape (--aspect, width / height of its img), for the phone layout in world.css
 for (const photo of document.querySelectorAll('.photo')) {
     const img = photo.querySelector('img');

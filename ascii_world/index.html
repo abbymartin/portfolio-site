@@ -55,10 +55,10 @@
     inside the box     things use --x/--y/--w/--size; phones: --mx/--my/--mw/--msize
     photo label        <div class="thing photo" data-text-tip="label" style="--x..; --y..; --w..; --text-tip-x:0; --text-tip-y:0"><img ...></div>
                        hover shows the label (same --text-tip-* settings as projects);
-                       phones / touch: tap toggles it, any number at once
+                       phones always show it; tablets: tap toggles it, any number at once
                        &#10; in the label text starts a new line
-                       data-tip-group="name": photos with the same name toggle together on phones
-                       data-text-tip-phone="...": the label on phones (they ignore &#10; in data-text-tip)
+                       data-tip-group="name": photos with the same name toggle together on tablets
+                       data-text-tip-phone="...": the label on phones (they ignore &#10; in data-text-tip); "" = no label on phones
 -->
 
 <body>
@@ -234,7 +234,7 @@ where I've lived for at least 3 months</pre>
                 <img class="thing map" loading="lazy" src="images/places/boulder/map.svg" alt="map of Boulder" style="--x:5; --y:547; --w:591; --z:0">
                 <div class="thing photo" data-text-tip="Chautauqua Park" style="--x:0; --y:95; --w:342; --text-tip-x:4; --text-tip-y:4"><img src="images/places/boulder/chautauqua-park.webp" width="960" height="631" loading="lazy" alt="chautauqua park"></div>
                 <div class="thing photo on-map" data-text-tip="Rocky Mountain&#10;National Park" data-tip-group="rmnp" style="--x:362; --y:0; --w:240; --text-tip-x:-101; --text-tip-y:600"><img src="images/places/boulder/rmnp-view.webp" width="960" height="1280" loading="lazy" alt="rocky mountain national park view"></div>
-                <div class="thing photo on-map" data-text-tip="Rocky Mountain&#10;National Park" data-tip-group="rmnp" style="--x:261; --y:340; --w:340; --text-tip-x:0; --text-tip-y:260"><img src="images/places/boulder/rmnp-alpine-lake.webp" width="960" height="720" loading="lazy" alt="alpine lake"></div>
+                <div class="thing photo on-map" data-text-tip="Rocky Mountain&#10;National Park" data-text-tip-phone="" data-tip-group="rmnp" style="--x:261; --y:340; --w:340; --text-tip-x:0; --text-tip-y:260"><img src="images/places/boulder/rmnp-alpine-lake.webp" width="960" height="720" loading="lazy" alt="alpine lake"></div>
                 <div class="thing photo on-map" data-text-tip="Boulder has a teahouse from&#10;its sister city in Tajikistan" style="--x:1; --y:340; --w:240; --text-tip-x:0; --text-tip-y:324"><img src="images/places/boulder/teahouse.webp" width="960" height="1280" loading="lazy" alt="teahouse"></div>
                 <pre class="thing text heading" style="--x:0; --y:27; --size:24; --min:12px; color:#303655">
 <strong>Boulder, CO</strong><span class="br">&#10;</span>Summer 2025</pre>
