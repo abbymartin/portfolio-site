@@ -114,6 +114,56 @@ document.addEventListener('click', e => {
     for (const p of photos) p.classList.toggle('tip-on', on);
 });
 
+// ---------- places: open and close (phones) ----------
+// Every place starts .closed; a tap on its heading toggles it. The class only has an
+// effect on phones (world.css), so desktop always shows everything.
+const headings = [...document.querySelectorAll('.photos .place > pre')];
+const toggleHeading = heading => {
+    const closed = heading.parentElement.classList.toggle('closed');
+    heading.setAttribute('aria-expanded', String(!closed));
+};
+// the headings are buttons on phones only
+const setHeadingRoles = () => {
+    for (const heading of headings) {
+        if (phone.matches) {
+            heading.tabIndex = 0;
+            heading.setAttribute('role', 'button');
+            heading.setAttribute('aria-expanded', String(!heading.parentElement.classList.contains('closed')));
+        } else {
+            for (const name of ['tabindex', 'role', 'aria-expanded']) heading.removeAttribute(name);
+        }
+    }
+};
+for (const heading of headings) {
+    heading.parentElement.classList.add('closed');
+    heading.addEventListener('click', () => { if (phone.matches) toggleHeading(heading); });
+    heading.addEventListener('keydown', e => {
+        if (!phone.matches || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        toggleHeading(heading);
+    });
+}
+setHeadingRoles();
+phone.addEventListener('change', setHeadingRoles);
+
+// ---------- page end (phones) ----------
+// Ends the world --phone-end units below the last place, cutting off the rest of the
+// backdrop. Never longer than the backdrop. Reruns whenever the places change size.
+const photosBox = document.querySelector('.world > .photos');
+if (photosBox) {
+    const worldBox = photosBox.parentElement;
+    const backdrop = worldBox.querySelector('.backdrop');
+    const fitWorld = () => {
+        if (!phone.matches) { worldBox.style.height = ''; return; }
+        const unit = worldBox.clientWidth / parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--design-width'));
+        const space = (parseFloat(getComputedStyle(photosBox).getPropertyValue('--phone-end')) || 0) * unit;
+        const end = photosBox.offsetTop + photosBox.offsetHeight + space;
+        worldBox.style.height = `${Math.min(end, backdrop.offsetHeight)}px`;
+    };
+    new ResizeObserver(fitWorld).observe(photosBox);
+    phone.addEventListener('change', fitWorld);
+}
+
 // ---------- early loading ----------
 // The places photos and maps are loading="lazy" so they don't compete with the top of
 // the page. Once everything else has loaded, this fetches them without waiting for a scroll.

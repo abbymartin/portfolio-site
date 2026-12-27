@@ -248,6 +248,10 @@ a.thing, [data-click] { cursor: pointer; }
      --phone-label-drop  how far below the photo above a label starts (photos after
                          the first in each place; the first one's label starts 20 down)
      --phone-text        size of headings and labels, times their desktop size
+     --phone-end         background left below the last place (world.js ends the page there)
+   Phones: tapping a place's heading opens or closes it. world.js starts every place
+   .closed, which hides all but the heading; the triangle by the name points right when
+   closed and down when open.
    Units are the same as everywhere else: 1440 = the screen's width. */
 
 @media (max-width: 700px) {
@@ -256,6 +260,7 @@ a.thing, [data-click] { cursor: pointer; }
         gap: calc(var(--place-gap, 160) * var(--u));
         --phone-photo-w: 800; --phone-photo-max: 1000; --phone-overlap: 140; --phone-margin: 60;
         --phone-label-gap: 30; --phone-label-drop: 120; --phone-text: 2.9;
+        --phone-end: 240;
     }
     .photos .place { position: relative; inset: auto; width: auto; height: auto;
                      display: flex; flex-direction: column; }
@@ -265,6 +270,14 @@ a.thing, [data-click] { cursor: pointer; }
         margin: 0 0 calc(40 * var(--u)) calc(var(--phone-margin) * var(--u));
         font-size: max(calc(var(--size, 16) * var(--u) * var(--phone-text)), var(--min, 14px));
     }
+    .photos .place.closed > :not(pre) { display: none; }
+    .photos .place > pre { cursor: pointer; }
+    .photos .place > pre::before {      /* the triangle */
+        content: ""; display: inline-block; width: 0.6em; height: 0.7em; margin-right: 0.45em;
+        background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); rotate: 90deg;
+    }
+    .photos .place.closed > pre::before { rotate: none; }
+    .photos .place > pre::after { content: ""; position: absolute; inset: -12px 0; }   /* easier to tap */
     /* <span class="br">&#10;</span> in a place heading breaks the line on desktop only;
        on phones the heading stays on one line, the break becoming a wide space */
     .photos .place > pre .br { white-space: normal; padding-left: 0.3em; }
