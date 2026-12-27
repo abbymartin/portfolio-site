@@ -113,6 +113,13 @@ document.addEventListener('click', e => {
     for (const p of photos) p.classList.toggle('tip-on', on);
 });
 
+// ---------- early loading ----------
+// The places photos and maps are loading="lazy" so they don't compete with the top of
+// the page. Once everything else has loaded, this fetches them without waiting for a scroll.
+addEventListener('load', () => {
+    for (const img of document.querySelectorAll('.photos img[loading="lazy"]')) img.loading = 'eager';
+}, { once: true });
+
 // ---------- frames ----------
 // world.next(el) shows the next frame; usable from actions too.
 world.next = el => {
