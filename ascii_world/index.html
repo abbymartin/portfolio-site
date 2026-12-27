@@ -187,10 +187,10 @@ Interests:
              (scripts/hardcover.py). Missing books are left out; with none it stays empty.
              Placed by its bottom edge, so titles that wrap more on narrow windows grow
              upward into the empty space above instead of down the page.
-             --my keeps the phone layout placed by its top.
+             --my is the bottom edge on phones, where the song is the lowest part.
              The top song from song.json (scripts/spotify.py) goes at the row's left end,
              --w units from its right end; on phones it goes below the books. -->
-        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:3430; --w:1290; --my:3000; color:#e4f5f3"></div>
+        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:4058; --w:1290; --my:4442; color:#e4f5f3"></div>
 
         <!-- places: one cluster per city, alternating left / right, each further down.
              Each section's --x/--y counts from the places top-left, each photo's from its section's.
@@ -290,16 +290,17 @@ where I've lived for at least 3 months</pre>
                     img.onerror = () => img.remove();
                     card.append(img);
                 }
-                card.append(make('span', 'title', b.title), make('span', 'author', b.author));
+                const text = make('div', 'text');
+                text.append(make('span', 'title', b.title), make('span', 'author', b.author));
+                card.append(text);
                 document.getElementById('books').append(card);
             }
         }).catch(() => {});
 
-        // song: { label, title, cover, url }
+        // song: { label, title, artist, cover }
         fetch('song.json').then(r => r.ok ? r.json() : {}).then(song => {
             if (!song.title) return;
-            const card = make('a', 'song');
-            card.href = song.url;
+            const card = make('div', 'song');
             const body = make('span', 'body');
             if (song.cover) {
                 const img = make('img');
@@ -309,7 +310,7 @@ where I've lived for at least 3 months</pre>
                 img.onerror = () => img.remove();
                 body.append(img);
             }
-            body.append(make('span', 'title', song.title));
+            body.append(make('span', 'title', song.title), make('span', 'artist', song.artist));
             card.append(make('span', 'label', song.label), body);
             document.getElementById('books').prepend(card);
         }).catch(() => {});

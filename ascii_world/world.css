@@ -116,8 +116,7 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
 .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--x)) * var(--u)); }
 
 /* class="thing anchor-bottom": --y is where the thing's BOTTOM edge goes, so it grows
-   upwards. Phones place it by its top again (at --my if given, else --y), since things
-   stack there. Uses translate, so it can't be combined with data-parallax. */
+   upwards. On phones --my, if given, is the bottom edge too. Uses translate, so it can't be combined with data-parallax. */
 .thing.anchor-bottom { translate: 0 -100%; }
 
 /* ---------- groups: things inside a thing ----------
@@ -154,7 +153,6 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
     .world > .thing { left: calc(var(--mx, var(--x)) * var(--u)); }
     .world > .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--mx, var(--x))) * var(--u)); }
     .thing { scale: var(--small-scale, 1); }
-    .thing.anchor-bottom { translate: none; }
 }
 img.thing { height: auto; }
 .pixel { image-rendering: pixelated; }
@@ -184,42 +182,49 @@ a.thing, [data-click] { cursor: pointer; }
    the full width and is centered (ignoring --x), with bigger cards: three across
    (3 x 400 + 2 x 60 gap = 1320, leaving 60 each side of the 1440 width),
    or 620 each when there are two (2 x 620 + 60 = 1300).
-   Each card is a subgrid over the row's 4 shared rows (label, cover, title, author),
+   Each card is a subgrid over the row's 3 shared rows (label, cover, title + author),
    so a label that wraps pushes every card's cover down, keeping the covers level.
    The song (.song) is the first card. On desktop it takes the row's left end: its column
    plus a stretchy one that pushes the books right. Its label shares the books' label row,
-   and its cover and title sit together below, level with the tops of the book covers.
-   On phones it is centered below the books, --song wide, --song-gap under them. */
+   and its cover, title and artist sit together below, level with the tops of the book
+   covers. That block has no height of its own, so it never stretches the books' rows.
+   --song-card is its width there (books use --card).
+   On phones it is at the left of a fourth row below the books, --song wide, --song-gap under
+   them. It spans every column, so --cols has to match the number of books. */
 
 .books {
     display: grid; grid-auto-flow: column; grid-auto-columns: calc(var(--card) * var(--u));
-    grid-template-rows: repeat(4, auto); justify-content: end;
+    grid-template-rows: repeat(3, auto); justify-content: end;
     gap: 5px calc(var(--gap) * var(--u)); --card: 220; --gap: 66;
 }
-.books .book { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+.books .book { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
 .books .label { grid-row: 1; align-self: end; }   /* labels share a bottom edge */
 .books .book img { grid-row: 2; width: 100%; height: auto; display: block; margin: 5px 0; }
-.books .title { grid-row: 3; }
-.books .author { grid-row: 4; }
-.books:has(> .song) { grid-template-columns: calc(var(--card) * var(--u)) 1fr; }
+.books .text { grid-row: 3; }
+.books .title, .books .author, .books .artist { display: block; }
+.books .author, .books .artist { margin-top: 5px; }
+.books:has(> .song) { --song-card: 250; grid-template-columns: calc(var(--song-card) * var(--u)) 1fr; }
 .books .song {
-    display: grid; grid-row: span 4; grid-template-rows: subgrid;
-    grid-column: span 2; width: calc(var(--card) * var(--u)); text-decoration: none;
+    display: grid; grid-row: span 3; grid-template-rows: subgrid;
+    grid-column: span 2; width: calc(var(--song-card) * var(--u));
 }
-.books .song .body { grid-row: 2 / span 3; align-self: start; }
+.books .song .body { grid-row: 2; align-self: start; }
+.books:has(> .book) .song .body { height: 0; }
 .books .song img { width: 100%; height: auto; aspect-ratio: 1; display: block; margin: 5px 0 10px; }
-.books .song .title { display: block; }
-.books .label, .books .author { font-size: max(calc(14.3 * var(--u)), 12px); opacity: 0.75; }
+.books .label, .books .author, .books .artist { font-size: max(calc(14.3 * var(--u)), 12px); opacity: 0.75; }
 .books .title { font-weight: 500; font-size: max(calc(17.6 * var(--u)), 14.5px); line-height: 1.2; }
+@media (min-width: 701px) { .books .label { font-size: max(calc(17 * var(--u)), 13px); } }
 
 @media (max-width: 700px) {
     .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
     .books:has(> .book:first-child + .book:last-child),
     .books:has(> .song + .book + .book:last-child) { --card: 620; }
-    .books:has(> .song) { grid-template-columns: none; }
+    .books:has(> .song) { --cols: 1; grid-template-columns: repeat(var(--cols), calc(var(--card) * var(--u))); }
+    .books:has(> .song + .book + .book) { --cols: 2; }
+    .books:has(> .song + .book + .book + .book) { --cols: 3; }
     .books .song {
-        --song: 720; --song-gap: 100;
-        display: block; position: absolute; top: 100%; left: 50%; translate: -50% 0;
+        --song: 576; --song-gap: 100;
+        display: block; grid-row: 4; grid-column: 1 / -1; justify-self: start;
         width: calc(var(--song) * var(--u)); margin-top: calc(var(--song-gap) * var(--u));
     }
 }

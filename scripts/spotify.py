@@ -53,8 +53,8 @@ def main(out):
         result = {
             "label": LABEL,
             "title": track["name"],
+            "artist": ", ".join(a["name"] for a in track["artists"]),
             "cover": max(covers, key=lambda i: i.get("width") or 0)["url"] if covers else "",
-            "url": track["external_urls"]["spotify"],
         }
     with open(out, "w") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
