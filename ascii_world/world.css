@@ -265,11 +265,12 @@ a.thing, [data-click] { cursor: pointer; }
                          data-text-tip are ignored here; data-text-tip-phone="..."
                          on a photo replaces its label on phones, &#10; breaks kept
      --phone-label-drop  how far below the photo above a label starts (photos after
-                         the first in each place; the first one's label starts 20 down)
+                         the first in each place; the first one's label starts 100 down,
+                         clear of the map behind it)
      --phone-text        size of headings and labels, times their desktop size
      --phone-end         background left below the last place (world.js ends the page there)
    Phones: tapping a place's heading opens or closes it. world.js starts every place
-   .closed, which hides all but the heading; the triangle by the name points right when
+   .closed, which hides all but the heading (and a .skyline); the triangle by the name points right when
    closed and down when open.
    Units are the same as everywhere else: 1440 = the screen's width. */
 
@@ -289,7 +290,7 @@ a.thing, [data-click] { cursor: pointer; }
         margin: 0 0 calc(40 * var(--u)) calc(var(--phone-margin) * var(--u));
         font-size: max(calc(var(--size, 16) * var(--u) * var(--phone-text)), var(--min, 14px));
     }
-    .photos .place.closed > :not(pre) { display: none; }
+    .photos .place.closed > :not(pre, .skyline) { display: none; }
     .photos .place > pre { cursor: pointer; }
     .photos .place > pre::before {      /* the triangle */
         content: ""; display: inline-block; width: 0.6em; height: 0.7em; margin-right: 0.45em;
@@ -311,7 +312,7 @@ a.thing, [data-click] { cursor: pointer; }
     }
     .photos .place > .photo + .photo { margin-top: calc(var(--phone-overlap) * var(--u) * -1); }
     .photos .photo::before {
-        top: calc((var(--phone-overlap) + 20) * var(--u));   /* below the photo above */
+        top: calc((var(--phone-overlap) + 100) * var(--u));   /* below the map */
         left: calc(100% + var(--phone-label-gap) * var(--u));
         width: calc((var(--design-width) - var(--pw) - 2 * var(--phone-margin) - var(--phone-label-gap)) * var(--u));
         white-space: normal;
@@ -395,6 +396,22 @@ a.thing, [data-click] { cursor: pointer; }
 }
 .photo > img { display: block; width: 100%; height: auto; }
 
+/* ascii art at the end of a place, phones only: below the photos when the place is open,
+   below the heading when it's closed.
+     <figure class="thing skyline" style="--size:13.9"><pre>...</pre></figure>
+   --size sets how wide it comes out: 153 characters at 13.9 fill the screen between the
+   --phone-margin on each side. It sits in the --place-gap, 60 above the next heading.
+   A figure, not a bare pre or div: those count as the place's heading and photos. */
+@media (min-width: 701px) { .photos .place > .skyline { display: none; } }
+@media (max-width: 700px) {
+    .photos .place > .skyline {
+        order: 1;       /* after the photos */
+        margin: calc(60 * var(--u)) calc(var(--phone-margin) * var(--u)) calc((60 - var(--place-gap, 160)) * var(--u));
+        -webkit-text-size-adjust: none; text-size-adjust: none;
+    }
+    .photos .place.closed > .skyline { margin-top: 0; }
+}
+
 /* maps behind each place's photos (images/places/<place>/map.svg). How faint they are is
    set in the SVG files themselves (the fill and stroke opacity of the heading color).
    --x/--y/--w place them like any thing. On phones each map sits between its place's heading and photos, like a
@@ -402,13 +419,15 @@ a.thing, [data-click] { cursor: pointer; }
      --phone-map-w:1200      its width (1440 = the screen)
      --phone-map-shift:-250  moves it (and everything after it) that many units up
                              (negative) or down, e.g. to tuck an empty part behind the heading
-     --phone-map-gap:-150    space between it and the first photo (negative: the photo overlaps it) */
+     --phone-map-crop:200    cuts that many units off its top (what follows moves up too)
+     --phone-map-gap:-230    space between it and the first photo (negative: the photo overlaps it) */
 .place > .map { pointer-events: none; }
 @media (max-width: 700px) {
     .photos .place > .map {
         position: relative; z-index: 0;
         width: calc(var(--phone-map-w, 1200) * var(--u));
-        margin: calc(var(--phone-map-shift, 0) * var(--u)) 0 calc(var(--phone-map-gap, -150) * var(--u)) auto;
+        clip-path: inset(calc(var(--phone-map-crop, 0) * var(--u)) 0 0 0);
+        margin: calc((var(--phone-map-shift, 0) - var(--phone-map-crop, 0)) * var(--u)) 0 calc(var(--phone-map-gap, -230) * var(--u)) auto;
     }
 }
 @media (hover: none), (max-width: 700px) {
