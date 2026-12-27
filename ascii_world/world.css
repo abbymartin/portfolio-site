@@ -413,6 +413,18 @@ a.thing, [data-click] { cursor: pointer; }
     .photos .place.closed > .skyline { margin-top: 0; }
 }
 
+/* ascii map with a star on each place, in the empty space left of the first place.
+   Wider than phones only. Placed by --x/--y in .photos; --size scales all of it.
+   A star is <b></b> in the text, taking the place of one character. The ✷ is drawn over it,
+   since it comes from another font and would push the rest of its row over. */
+.photos > .world-map { color: #303655; font-weight: 700; pointer-events: none; }
+.world-map b { display: inline-block; position: relative; width: 1ch; height: 0; }
+.world-map b::before {
+    content: "✷"; position: absolute; left: 50%; top: -0.136em; translate: -50% -50%;
+    font-size: 2.7em; line-height: 1; color: #e4eef5;
+}
+@media (max-width: 700px) { .photos > .world-map { display: none; } }
+
 /* maps behind each place's photos (images/places/<place>/map.svg). How faint they are is
    set in the SVG files themselves (the fill and stroke opacity of the heading color).
    --x/--y/--w place them like any thing. On phones each map sits between its place's heading and photos, like a
