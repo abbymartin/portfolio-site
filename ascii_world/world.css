@@ -189,8 +189,8 @@ a.thing, [data-click] { cursor: pointer; }
    and its cover, title and artist sit together below, level with the tops of the book
    covers. That block has no height of its own, so it never stretches the books' rows.
    --song-card is its width there (books use --card).
-   On phones it is at the left of a fourth row below the books, --song wide, --song-gap under
-   them. It spans every column, so --cols has to match the number of books. */
+   On phones it is in a fourth row, below the first book and lined up with its left edge,
+   --song wide, --song-gap under the books. */
 
 .books {
     display: grid; grid-auto-flow: column; grid-auto-columns: calc(var(--card) * var(--u));
@@ -203,7 +203,6 @@ a.thing, [data-click] { cursor: pointer; }
 .books .text { grid-row: 3; }
 .books .title, .books .author, .books .artist { display: block; }
 .books .author, .books .artist { margin-top: 5px; }
-.books:has(> .song) { --song-card: 250; grid-template-columns: calc(var(--song-card) * var(--u)) 1fr; }
 .books .song {
     display: grid; grid-row: span 3; grid-template-rows: subgrid;
     grid-column: span 2; width: calc(var(--song-card) * var(--u));
@@ -213,18 +212,18 @@ a.thing, [data-click] { cursor: pointer; }
 .books .song img { width: 100%; height: auto; aspect-ratio: 1; display: block; margin: 5px 0 10px; }
 .books .label, .books .author, .books .artist { font-size: max(calc(14.3 * var(--u)), 12px); opacity: 0.75; }
 .books .title { font-weight: 500; font-size: max(calc(17.6 * var(--u)), 14.5px); line-height: 1.2; }
-@media (min-width: 701px) { .books .label { font-size: max(calc(17 * var(--u)), 13px); } }
+@media (min-width: 701px) {
+    .books .label { font-size: max(calc(17 * var(--u)), 13px); }
+    .books:has(> .song) { --song-card: 250; grid-template-columns: calc(var(--song-card) * var(--u)) 1fr; }
+}
 
 @media (max-width: 700px) {
     .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
     .books:has(> .book:first-child + .book:last-child),
     .books:has(> .song + .book + .book:last-child) { --card: 620; }
-    .books:has(> .song) { --cols: 1; grid-template-columns: repeat(var(--cols), calc(var(--card) * var(--u))); }
-    .books:has(> .song + .book + .book) { --cols: 2; }
-    .books:has(> .song + .book + .book + .book) { --cols: 3; }
     .books .song {
         --song: 576; --song-gap: 100;
-        display: block; grid-row: 4; grid-column: 1 / -1; justify-self: start;
+        display: block; grid-row: 4; grid-column: 1;
         width: calc(var(--song) * var(--u)); margin-top: calc(var(--song-gap) * var(--u));
     }
 }
@@ -260,7 +259,7 @@ a.thing, [data-click] { cursor: pointer; }
         gap: calc(var(--place-gap, 160) * var(--u));
         --phone-photo-w: 800; --phone-photo-max: 1000; --phone-overlap: 140; --phone-margin: 60;
         --phone-label-gap: 30; --phone-label-drop: 120; --phone-text: 2.9;
-        --phone-end: 240;
+        --phone-end: 240; padding-bottom: calc(var(--phone-end) * var(--u));
     }
     .photos .place { position: relative; inset: auto; width: auto; height: auto;
                      display: flex; flex-direction: column; }
@@ -292,7 +291,6 @@ a.thing, [data-click] { cursor: pointer; }
     }
     .photos .place > .photo + .photo { margin-top: calc(var(--phone-overlap) * var(--u) * -1); }
     .photos .photo::before {
-        visibility: visible;
         top: calc((var(--phone-overlap) + 20) * var(--u));   /* below the photo above */
         left: calc(100% + var(--phone-label-gap) * var(--u));
         width: calc((var(--design-width) - var(--pw) - 2 * var(--phone-margin) - var(--phone-label-gap)) * var(--u));
@@ -361,8 +359,8 @@ a.thing, [data-click] { cursor: pointer; }
 @media (hover: none), (max-width: 700px) { .project[data-text-tip]::before { display: none; } }
 
 /* photos use the same label (data-text-tip and the --text-tip-* settings above).
-   Desktop: shows on hover. Phones: always shown. Touch screens wider than 700px: a tap
-   turns it on or off (world.js adds .tip-on), any number at once.
+   Desktop: shows on hover. Phones and tablets: always shown, unless the photo has
+   data-text-tip-phone="".
    Default label color, size and smallest size are set on .photos, so a place or a photo
    can override them. */
 .photos { --text-tip-color: #303655; --text-tip-size: 18; --text-tip-min: 10px; }
@@ -393,9 +391,9 @@ a.thing, [data-click] { cursor: pointer; }
         margin: calc(var(--phone-map-shift, 0) * var(--u)) 0 calc(var(--phone-map-gap, -150) * var(--u)) auto;
     }
 }
-@media (hover: none) and (min-width: 701px) {
-    .photo:hover::before { visibility: hidden; }
-    .photo.tip-on::before { visibility: visible; }
+@media (hover: none), (max-width: 700px) {
+    .photo[data-text-tip]::before { visibility: visible; }
+    .photo[data-text-tip-phone=""]::before { display: none; }
 }
 
 .info {

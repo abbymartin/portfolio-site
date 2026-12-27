@@ -91,28 +91,13 @@ document.addEventListener('keydown', e => {
 phone.addEventListener('change', closeProject);
 addEventListener('resize', () => { if (open && phone.matches) place(); });
 
-// ---------- photo labels ----------
-// class="photo" with data-text-tip: on touch screens wider than 700px a tap turns its
-// label on or off (.tip-on). Any number can be on at once. Desktop shows labels on hover
-// and phones always show them (world.css).
-// Photos with the same data-tip-group="name" turn on and off together.
-const tapTips = matchMedia('(hover: none) and (min-width: 701px)');
+// ---------- photo shapes ----------
 // each photo's shape (--aspect, width / height of its img), for the phone layout in world.css
 for (const photo of document.querySelectorAll('.photo')) {
     const img = photo.querySelector('img');
     const w = +img?.getAttribute('width'), h = +img?.getAttribute('height');
     if (w && h) photo.style.setProperty('--aspect', w / h);
 }
-document.addEventListener('click', e => {
-    const photo = e.target.closest('.photo[data-text-tip]');
-    if (!photo || !tapTips.matches) return;
-    const on = !photo.classList.contains('tip-on');
-    const group = photo.dataset.tipGroup;
-    const photos = group
-        ? document.querySelectorAll(`.photo[data-tip-group="${CSS.escape(group)}"]`)
-        : [photo];
-    for (const p of photos) p.classList.toggle('tip-on', on);
-});
 
 // ---------- places: open and close (phones) ----------
 // Every place starts .closed; a tap on its heading toggles it. The class only has an
@@ -147,17 +132,15 @@ setHeadingRoles();
 phone.addEventListener('change', setHeadingRoles);
 
 // ---------- page end (phones) ----------
-// Ends the world --phone-end units below the last place, cutting off the rest of the
-// backdrop. Never longer than the backdrop. Reruns whenever the places change size.
+// Ends the world where the places box ends (its bottom padding is --phone-end), cutting
+// off the rest of the backdrop. Never longer than the backdrop. Reruns whenever the places change size.
 const photosBox = document.querySelector('.world > .photos');
 if (photosBox) {
     const worldBox = photosBox.parentElement;
     const backdrop = worldBox.querySelector('.backdrop');
     const fitWorld = () => {
         if (!phone.matches) { worldBox.style.height = ''; return; }
-        const unit = worldBox.clientWidth / parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--design-width'));
-        const space = (parseFloat(getComputedStyle(photosBox).getPropertyValue('--phone-end')) || 0) * unit;
-        const end = photosBox.offsetTop + photosBox.offsetHeight + space;
+        const end = photosBox.offsetTop + photosBox.offsetHeight;
         worldBox.style.height = `${Math.min(end, backdrop.offsetHeight)}px`;
     };
     new ResizeObserver(fitWorld).observe(photosBox);
