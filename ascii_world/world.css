@@ -475,15 +475,18 @@ a.thing, [data-click] { cursor: pointer; }
    The bottom-left corner is the top-right one turned 180deg.
      --frame-arm     how far each arm reaches, across and down (25% of the window's height)
      --frame-inset   gap between the frame and the window's edges
+   Every length is rounded down to whole characters (1ch), so none is cut partway.
    Fades out once the page is scrolled and back in at the very top (index.html adds
    .scrolled to <html>). */
-.corner-frame {
+.corner-frame, .bottom-trim {
     --frame-arm: 25vh;
     --frame-inset: 0.7em;
     --frame-line: 1.2em;
     font: clamp(11px, 1.1vw, 18px) / var(--frame-line) "Fragment Mono", monospace;
     color: #e4eef5e0;
     pointer-events: none;
+}
+.corner-frame {
     transition: opacity 0.1s;                                       /* back at the top: quick */
 }
 .scrolled .corner-frame { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s; }  /* scrolling away: slower fade */
@@ -497,11 +500,29 @@ a.thing, [data-click] { cursor: pointer; }
 }
 .corner:last-child { top: auto; right: auto; bottom: var(--frame-inset); left: var(--frame-inset); rotate: 180deg; }
 .corner .arm { position: absolute; left: 0; margin: 0; height: var(--frame-line); overflow: hidden; font: inherit; white-space: pre; }
-.corner .across { top: 0; width: 100%; }
+.corner .across { top: 0; left: auto; right: 0; width: 100%; width: round(down, 100%, 1ch); }
 .corner .across span { position: absolute; right: 0; }   /* text anchored to the corner end */
+/* the same border across the end of the page (last thing in .world, so it scrolls with it),
+   turned 180deg like the bottom-left corner */
+.bottom-trim {
+    position: absolute;
+    z-index: 900;                   /* same as .corner */
+    /* centered, at least one character in from the frame at each end. The width is whole
+       repeats of .:*~*:._ (8 characters) plus a last .:*~*:. (7), so it reads the same from
+       both ends */
+    left: calc(var(--frame-inset) + 1ch);
+    right: calc(var(--frame-inset) + 1ch);
+    width: calc(round(down, 100% - 2 * var(--frame-inset) - 9ch, 8ch) + 7ch);
+    margin: 0 auto;
+    bottom: var(--frame-inset);
+    height: var(--frame-line);
+    overflow: hidden;
+    rotate: 180deg;
+}
+.bottom-trim pre { position: absolute; left: 0; margin: 0; font: inherit; }
 /* the down arm: laid out across, then turned to run down the right side from just under
    the across arm, starting at the corner */
-.corner .down { top: var(--frame-line); left: 100%; width: calc(100% - var(--frame-line)); rotate: 90deg; transform-origin: 0 0; }
+.corner .down { top: var(--frame-line); left: 100%; width: calc(100% - var(--frame-line)); width: round(down, 100% - var(--frame-line), 1ch); rotate: 90deg; transform-origin: 0 0; }
 
 .grain {
     position: fixed;
