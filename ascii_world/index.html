@@ -187,8 +187,10 @@ Interests:
              (scripts/hardcover.py). Missing books are left out; with none it stays empty.
              Placed by its bottom edge, so titles that wrap more on narrow windows grow
              upward into the empty space above instead of down the page.
-             --my keeps the phone layout placed by its top. -->
-        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:3430; --my:3000; color:#e4f5f3"></div>
+             --my keeps the phone layout placed by its top.
+             The top song from song.json (scripts/spotify.py) goes at the row's left end,
+             --w units from its right end; on phones it goes below the books. -->
+        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:3430; --w:1290; --my:3000; color:#e4f5f3"></div>
 
         <!-- places: one cluster per city, alternating left / right, each further down.
              Each section's --x/--y counts from the places top-left, each photo's from its section's.
@@ -268,14 +270,15 @@ where I've lived for at least 3 months</pre>
         // your own click actions go here
         world.actions.grow = el => world.next(el);
 
+        const make = (tag, cls, text) => {
+            const el = document.createElement(tag);
+            if (cls) el.className = cls;
+            if (text) el.textContent = text;
+            return el;
+        };
+
         // books: { books: [{ label, title, author, cover }, ...] }
         fetch('books.json').then(r => r.ok ? r.json() : {}).then(data => {
-            const make = (tag, cls, text) => {
-                const el = document.createElement(tag);
-                if (cls) el.className = cls;
-                if (text) el.textContent = text;
-                return el;
-            };
             for (const b of data.books || []) {
                 const card = make('div', 'book');
                 card.append(make('span', 'label', b.label));
@@ -290,6 +293,25 @@ where I've lived for at least 3 months</pre>
                 card.append(make('span', 'title', b.title), make('span', 'author', b.author));
                 document.getElementById('books').append(card);
             }
+        }).catch(() => {});
+
+        // song: { label, title, cover, url }
+        fetch('song.json').then(r => r.ok ? r.json() : {}).then(song => {
+            if (!song.title) return;
+            const card = make('a', 'song');
+            card.href = song.url;
+            const body = make('span', 'body');
+            if (song.cover) {
+                const img = make('img');
+                img.loading = 'lazy';
+                img.src = song.cover;
+                img.alt = `album cover of ${song.title}`;
+                img.onerror = () => img.remove();
+                body.append(img);
+            }
+            body.append(make('span', 'title', song.title));
+            card.append(make('span', 'label', song.label), body);
+            document.getElementById('books').prepend(card);
         }).catch(() => {});
     </script>
 </body>

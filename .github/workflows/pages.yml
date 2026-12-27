@@ -2,7 +2,7 @@
 #   main                          -> www.abbymartin.net/
 #   ascii_world branch's folder   -> www.abbymartin.net/ascii/
 # Runs whenever either branch is pushed, once a day (to refresh the Hardcover
-# books), or by hand from the Actions tab.
+# books and Spotify song), or by hand from the Actions tab.
 # This file has to exist on both branches (the daily run uses main's copy).
 name: pages
 
@@ -51,6 +51,15 @@ jobs:
         env:
           HARDCOVER_TOKEN: ${{ secrets.HARDCOVER_TOKEN }}
         run: python3 ascii/scripts/hardcover.py site/ascii/books.json
+
+      # song.json for the ascii page. if Spotify is down, the page just shows no song
+      - name: Fetch Spotify top song
+        continue-on-error: true
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: python3 ascii/scripts/spotify.py site/ascii/song.json
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

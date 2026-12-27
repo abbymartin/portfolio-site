@@ -185,7 +185,11 @@ a.thing, [data-click] { cursor: pointer; }
    (3 x 400 + 2 x 60 gap = 1320, leaving 60 each side of the 1440 width),
    or 620 each when there are two (2 x 620 + 60 = 1300).
    Each card is a subgrid over the row's 4 shared rows (label, cover, title, author),
-   so a label that wraps pushes every card's cover down, keeping the covers level. */
+   so a label that wraps pushes every card's cover down, keeping the covers level.
+   The song (.song) is the first card. On desktop it takes the row's left end: its column
+   plus a stretchy one that pushes the books right. Its label shares the books' label row,
+   and its cover and title sit together below, level with the tops of the book covers.
+   On phones it is centered below the books, --song wide, --song-gap under them. */
 
 .books {
     display: grid; grid-auto-flow: column; grid-auto-columns: calc(var(--card) * var(--u));
@@ -197,12 +201,27 @@ a.thing, [data-click] { cursor: pointer; }
 .books .book img { grid-row: 2; width: 100%; height: auto; display: block; margin: 5px 0; }
 .books .title { grid-row: 3; }
 .books .author { grid-row: 4; }
+.books:has(> .song) { grid-template-columns: calc(var(--card) * var(--u)) 1fr; }
+.books .song {
+    display: grid; grid-row: span 4; grid-template-rows: subgrid;
+    grid-column: span 2; width: calc(var(--card) * var(--u)); text-decoration: none;
+}
+.books .song .body { grid-row: 2 / span 3; align-self: start; }
+.books .song img { width: 100%; height: auto; aspect-ratio: 1; display: block; margin: 5px 0 10px; }
+.books .song .title { display: block; }
 .books .label, .books .author { font-size: max(calc(14.3 * var(--u)), 12px); opacity: 0.75; }
 .books .title { font-weight: 500; font-size: max(calc(17.6 * var(--u)), 14.5px); line-height: 1.2; }
 
 @media (max-width: 700px) {
     .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
-    .books:has(> .book:nth-child(2):last-child) { --card: 620; }
+    .books:has(> .book:first-child + .book:last-child),
+    .books:has(> .song + .book + .book:last-child) { --card: 620; }
+    .books:has(> .song) { grid-template-columns: none; }
+    .books .song {
+        --song: 720; --song-gap: 100;
+        display: block; position: absolute; top: 100%; left: 50%; translate: -50% 0;
+        width: calc(var(--song) * var(--u)); margin-top: calc(var(--song-gap) * var(--u));
+    }
 }
 
 /* ---------- photos: places sections ----------
