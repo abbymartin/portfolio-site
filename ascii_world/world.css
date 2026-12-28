@@ -18,6 +18,8 @@
 
 /* no bounce; the color also tints the phone address bar (theme-color in index.html) */
 html { background: #1c1c1e; overscroll-behavior: none; }
+/* scrollbar: the handle, then the track behind it */
+html { scrollbar-color: #303655 #869dc9; }
 body { margin: 0; }
 
 /* links take the color of the text around them, visited or not */
@@ -166,6 +168,14 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
     .world > .thing { top: calc(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u)); }
     .world > .thing { left: calc(var(--mx, var(--x)) * var(--u)); }
     .world > .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--mx, var(--x))) * var(--u)); }
+    /* the about text moves further left on narrow phones, so its longest line (about 255px) fits */
+    .world > .thing.about-text { left: min(var(--mx) * var(--u), 100cqw - 265px); }
+    /* class="below-first-screen": starts at least 60 units past the bottom of the first
+       screen. lvh is the screen's height without the browser's own bars, so the thing
+       doesn't show behind a see-through bar either. Always below the section nav too. */
+    .world > .thing.below-first-screen {
+        top: max(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u), 100lvh + 60 * var(--u), var(--nav-top) + 70px);
+    }
     .thing { scale: var(--small-scale, 1); }
     .thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--mmin, var(--min, 14px))); }
 }
@@ -204,6 +214,8 @@ a.thing, [data-click] { cursor: pointer; }
    or 620 each when there are two (2 x 620 + 60 = 1300).
    Each card is a subgrid over the row's 3 shared rows (label, cover, title + author),
    so a label that wraps pushes every card's cover down, keeping the covers level.
+   The heading is outside the grid's flow, --heading-gap above the row, at its right edge
+   (on phones, 80 units from the screen's edge).
    The song (.song) is the first card. On desktop it takes the row's left end: its column
    plus a stretchy one that pushes the books right. Its label shares the books' label row,
    and its cover, title and artist sit together below, level with the tops of the book
@@ -217,10 +229,14 @@ a.thing, [data-click] { cursor: pointer; }
     grid-template-rows: repeat(3, auto); justify-content: end;
     gap: 5px calc(var(--gap) * var(--u)); --card: 220; --gap: 66;
 }
+.books .heading {
+    --heading-gap: 60;
+    grid-row: auto; left: auto; right: 0; top: auto; bottom: calc(100% + max(var(--heading-gap) * var(--u), 14px));
+}
 .books .book { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
 .books .label { grid-row: 1; align-self: end; }   /* labels share a bottom edge */
 .books .book img { grid-row: 2; width: 100%; height: auto; display: block; margin: 5px 0; }
-.books .text { grid-row: 3; }
+.books .book .text { grid-row: 3; }
 .books .title, .books .author, .books .artist { display: block; }
 .books .author, .books .artist { margin-top: 5px; }
 .books .song {
@@ -240,8 +256,8 @@ a.thing, [data-click] { cursor: pointer; }
 @media (max-width: 700px) {
     .books .label, .books .author, .books .artist { font-size: 13.5px; }
     .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
-    .books:has(> .book:first-child + .book:last-child),
-    .books:has(> .song + .book + .book:last-child) { --card: 620; }
+    .books:has(> .book + .book):not(:has(> .book + .book + .book)) { --card: 620; }   /* exactly two */
+    .books .heading { --heading-gap: 25; right: calc(80 * var(--u)); }
     .books .song {
         --song: 576; --song-gap: 100;
         display: block; grid-row: 4; grid-column: 1;
@@ -269,7 +285,8 @@ a.thing, [data-click] { cursor: pointer; }
                          the first in each place; the first one's label starts 100 down,
                          clear of the map behind it)
      --phone-text        size of headings and labels, times their desktop size
-     --phone-end         background left below the last place (world.js ends the page there)
+     --phone-end         background left below the last place (world.js ends the page there),
+                         at least 80px so the top link and the trim fit
    Phones: tapping a place's heading opens or closes it. world.js starts every place
    .closed, which hides all but the heading (and a .skyline); the triangle by the name points right when
    closed and down when open.
@@ -281,7 +298,7 @@ a.thing, [data-click] { cursor: pointer; }
         gap: calc(var(--place-gap, 160) * var(--u));
         --phone-photo-w: 800; --phone-photo-max: 1000; --phone-overlap: 140; --phone-margin: 60;
         --phone-label-gap: 30; --phone-label-drop: 120; --phone-text: 2.9;
-        --phone-end: 240; padding-bottom: calc(var(--phone-end) * var(--u));
+        --phone-end: 240; padding-bottom: max(var(--phone-end) * var(--u), 80px);
     }
     .photos .place { position: relative; inset: auto; width: auto; height: auto;
                      display: flex; flex-direction: column; }
@@ -482,12 +499,57 @@ a.thing, [data-click] { cursor: pointer; }
 
 /* ---------- grain overlay ---------- */
 
+/* ---------- section nav (index.html, .section-nav) ----------
+   Links to the sections and a down arrow in one row, centered near the bottom of the
+   first screen. They scroll away with the page. --nav-top is their top edge, the lower of:
+     - a set distance up from the bottom of the screen (svh: with the phone browser's bars
+       showing), which keeps them above the line of the star borders
+     - just under the about text, so short screens don't put them on top of it. The numbers
+       are where that text ends: update them if it moves or gets longer
+   Short, wide windows: the row sits left of the about text instead, so it can stay on the
+   first screen. Not on phones held sideways: the left heron is there. */
+:root { --nav-top: max(100svh - clamp(80px, 7.5vw, 115px), 25.2vw + max(18.3vw, 170px) + 10px); }
+.section-nav {
+    position: absolute;
+    z-index: 950;                   /* above the corner frame (900), below the grain (1000) */
+    top: var(--nav-top);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: clamp(24px, 4vw, 80px);
+    font: clamp(16px, 1.4vw, 22px) / 1.2 "Figtree", sans-serif;
+}
+@media (max-width: 700px) {
+    :root { --nav-top: max(100svh - 155px, 81vw + 194px); }
+    .section-nav { gap: 0.5em; }
+}
+@media (min-width: 701px) and (min-height: 421px) and (min-aspect-ratio: 37/20) {
+    :root { --nav-top: calc(100svh - clamp(80px, 7.5vw, 115px)); }
+    .section-nav { left: auto; right: 40vw; translate: none; }   /* the about text starts 37.5vw from the right */
+}
+.section-nav a, .top-link { padding: 0.5em; color: #e4eef5; text-decoration: underline; }
+/* the arrow at the start of the row, hinting to scroll */
+.scroll-hint { padding: 0.5em; color: #e4eef5; }
+/* back to the top: the same style, at the end of the page just above the bottom trim. On
+   the right, where it's clear of the last place's photos */
+.top-link {
+    position: absolute;
+    z-index: 950;
+    right: calc(70 * var(--u) - 0.5em);     /* the text lines up with the books' right edge */
+    bottom: calc(3 * clamp(11px, 1.1vw, 18px));     /* the trim's text size: it takes up 1.9 of it */
+    font: clamp(16px, 1.4vw, 22px) / 1.2 "Figtree", sans-serif;
+}
+/* where a section's heading ends up below the top of the window */
+#projects, #media, #places { scroll-margin-top: 40px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
 /* ---------- corner frame (index.html, .corner-frame) ----------
    ASCII borders on the window's top-right and bottom-left corners, fixed to the window.
    The bottom-left corner is the top-right one turned 180deg.
      --frame-arm     how far each arm reaches, across and down (25% of the window's height)
      --frame-inset   gap between the frame and the window's edges
-   Every length is rounded down to whole characters (1ch), so none is cut partway.
+   The text wraps at its spaces and only the first line shows, so no symbol is cut
+   partway, whatever width the font gives it.
    Fades out once the page is scrolled and back in at the very top (index.html adds
    .scrolled to <html>). */
 .corner-frame, .bottom-trim {
@@ -511,30 +573,26 @@ a.thing, [data-click] { cursor: pointer; }
     height: var(--frame-arm);
 }
 .corner:last-child { top: auto; right: auto; bottom: var(--frame-inset); left: var(--frame-inset); rotate: 180deg; }
-.corner .arm { position: absolute; left: 0; margin: 0; height: var(--frame-line); overflow: hidden; font: inherit; white-space: pre; }
-.corner .across { top: 0; left: auto; right: 0; width: 100%; width: round(down, 100%, 1ch); }
-.corner .across span { position: absolute; right: 0; }   /* text anchored to the corner end */
+.corner .arm { position: absolute; left: 0; margin: 0; height: var(--frame-line); overflow: hidden; font: inherit; white-space: pre-wrap; }
+/* laid out right to left, so the text starts at the corner and wraps at the far end */
+.corner .across { top: 0; width: 100%; direction: rtl; unicode-bidi: bidi-override; }
 /* the same border across the end of the page (last thing in .world, so it scrolls with it),
    turned 180deg like the bottom-left corner */
 .bottom-trim {
     position: absolute;
     z-index: 900;                   /* same as .corner */
-    /* centered, at least one character in from the frame at each end. The width is whole
-       repeats of .:*~*:._ (8 characters) plus a last .:*~*:. (7), so it reads the same from
-       both ends */
+    /* centered, at least one character in from the frame at each end */
     left: calc(var(--frame-inset) + 1ch);
     right: calc(var(--frame-inset) + 1ch);
-    width: calc(round(down, 100% - 2 * var(--frame-inset) - 9ch, 8ch) + 7ch);
-    margin: 0 auto;
     bottom: var(--frame-inset);
     height: var(--frame-line);
     overflow: hidden;
     rotate: 180deg;
 }
-.bottom-trim pre { position: absolute; left: 0; margin: 0; font: inherit; }
+.bottom-trim pre { margin: 0; font: inherit; white-space: pre-wrap; text-align: center; }
 /* the down arm: laid out across, then turned to run down the right side from just under
    the across arm, starting at the corner */
-.corner .down { top: var(--frame-line); left: 100%; width: calc(100% - var(--frame-line)); width: round(down, 100% - var(--frame-line), 1ch); rotate: 90deg; transform-origin: 0 0; }
+.corner .down { top: var(--frame-line); left: 100%; width: calc(100% - var(--frame-line)); rotate: 90deg; transform-origin: 0 0; }
 
 .grain {
     position: fixed;
