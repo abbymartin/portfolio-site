@@ -1,4 +1,4 @@
-"""Writes books.json for ascii_world from your Hardcover account.
+"""Writes books.json for the site from your Hardcover account.
 
     HARDCOVER_TOKEN=... python3 scripts/hardcover.py <output.json>
 

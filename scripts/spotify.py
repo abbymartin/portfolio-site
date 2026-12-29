@@ -1,4 +1,4 @@
-"""Writes song.json for ascii_world: your top song of the past month on Spotify.
+"""Writes song.json for the site: your top song of the past month on Spotify.
 
     SPOTIFY_CLIENT_ID=... SPOTIFY_CLIENT_SECRET=... SPOTIFY_REFRESH_TOKEN=... \\
         python3 scripts/spotify.py <output.json>

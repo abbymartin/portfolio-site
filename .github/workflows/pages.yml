@@ -1,14 +1,11 @@
-# Publishes the site from two branches at once:
-#   main                          -> www.abbymartin.net/
-#   ascii_world branch's folder   -> www.abbymartin.net/ascii/
-# Runs whenever either branch is pushed, once a day (to refresh the Hardcover
-# books and Spotify song), or by hand from the Actions tab.
-# This file has to exist on both branches (the daily run uses main's copy).
+# Publishes main to www.abbymartin.net.
+# Runs whenever main is pushed, once a day (to refresh the Hardcover books and
+# Spotify song), or by hand from the Actions tab.
 name: pages
 
 on:
   push:
-    branches: [main, ascii_world]
+    branches: [main]
   schedule:
     - cron: "0 9 * * *"
   workflow_dispatch:
@@ -31,35 +28,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           path: main
 
-      - uses: actions/checkout@v4
-        with:
-          ref: ascii_world
-          path: ascii
-
-      - name: Combine both branches into one site
+      - name: Collect the site's files
         run: |
           mkdir site
-          rsync -a --exclude .git --exclude .github --exclude .claude --exclude .vscode main/ site/
-          cp -r ascii/ascii_world site/ascii
+          cd main
+          cp -r index.html world.css world.js favicon.ico CNAME images ../site/
 
-      # books.json for the ascii page. if Hardcover is down, the page just shows no books
+      # books.json. if Hardcover is down, the page just shows no books
       - name: Fetch Hardcover books
         continue-on-error: true
         env:
           HARDCOVER_TOKEN: ${{ secrets.HARDCOVER_TOKEN }}
-        run: python3 ascii/scripts/hardcover.py site/ascii/books.json
+        run: python3 main/scripts/hardcover.py site/books.json
 
-      # song.json for the ascii page. if Spotify is down, the page just shows no song
+      # song.json. if Spotify is down, the page just shows no song
       - name: Fetch Spotify top song
         continue-on-error: true
         env:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
-        run: python3 ascii/scripts/spotify.py site/ascii/song.json
+        run: python3 main/scripts/spotify.py site/song.json
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

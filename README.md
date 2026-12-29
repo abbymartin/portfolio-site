@@ -1,3 +1,3 @@
 Personal portfolio website :)
 
-Basic HTML/CSS + Windows 95 icons
+Basic HTML/CSS/JS + ASCII art

@@ -1,4 +1,4 @@
-// ascii_world foundation. No dependencies, no build.
+// world foundation. No dependencies, no build.
 
 const world = { actions: {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
