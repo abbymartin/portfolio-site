@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>ascii world</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1c1c1e">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Poppins:wght@400;700&family=Figtree:wght@400;500&display=swap" rel="stylesheet">
+
+    <link href="world.css" rel="stylesheet">
+</head>
+
+<!--
+    CHEAT SHEET
+    The world is 1440 units wide and scales to the window. All numbers are units.
+
+    place anything     class="thing" style="--x:320; --y:1800"
+    optional           --w:200 (width)   --size:24 (font size)   --z:5 (stacking)
+    place by right     class="thing anchor-right": --x is the right edge instead of the left
+    place by bottom    class="thing anchor-bottom": --y is the bottom edge instead of the top
+    text or image      <pre class="thing">, <img class="thing">, <a class="thing"> ...
+    link               <a class="thing" href="...">
+    click              data-click="name"  +  world.actions.name = el => { ... }
+    flipbook           class="thing frames" data-fps="4" data-play="always|hover|none"
+    appear on scroll   data-reveal
+    parallax           data-parallax="0.3"
+    drift              class="thing drift" style="--dx:1700; --dy:-80; --time:40s"
+    background         .strip elements inside .backdrop, each --h units tall
+                       gradient strip: <div class="strip" style="--h:900; --from:#3f9fca; --to:#6f84cc">
+                       --overlap:200 slides a strip up over the one above
+                       --fade-top:200 / --fade-bottom:200 blend its edges, --z:1 puts it on top
+    grain              --grain in world.css (0 = off)
+    readable text      class="thing text" never goes below 14px (or --min:16px; --mmin on phones); not for ascii art
+    fonts              body text is Figtree, add class="heading" for Poppins, any <pre> without "text" is Fragment Mono
+    bigger on phones   --small-scale:1.3 makes a thing (or a whole group) 30% bigger below 700px wide
+    phone position     --mx:100 / --my:4000 on a thing in the world: on phones it sits where
+                       --x:100 / --y:4000 would be
+    past first screen  class="below-first-screen": on phones, never higher than just past the bottom of the
+                       first screen, so it only shows after scrolling (--my still applies if it's lower).
+                       --past:680 is how many units past (default 60)
+    taller on phones   --phone-stretch in world.css (2): below 700px all --y, strip heights, overlaps
+                       and fades are doubled; things keep their size. Group ascii with its image.
+                       --mstretch:1.5 on a strip: that strip (and anything placed within it)
+                       stretches 1.5x instead; everything below moves to match.
+    group              put things inside a thing: inner --x/--y count from the outer top-left,
+                       so moving the outer one moves them all
+    project            class="thing project" data-text-tip="label"  +  a <div class="thing info"> inside:
+                       hover shows the label, click opens the box (details in world.css)
+    project box        --x/--y from the project, --w width; phones: --mw, --mx (default centered).
+                       As tall as what's in it
+                       phones: --image-y:230 leaves room for the image, that far below the box's top
+    inside the box     things use --x/--y/--w/--size; phones: --mx/--my/--mw/--msize
+    photo label        <div class="thing photo" data-text-tip="label" style="--x..; --y..; --w..; --text-tip-x:0; --text-tip-y:0"><img ...></div>
+                       hover shows the label (same --text-tip-* settings as projects);
+                       phones and tablets always show it
+                       &#10; in the label text starts a new line
+                       data-text-tip-phone="...": the label on phones (they ignore &#10; in data-text-tip); "" = no label on phones and tablets
+-->
+
+<body>
+    <div class="grain"></div>
+
+    <!-- corner frame: ascii borders on the window's top-right and bottom-left corners,
+         each arm 25% of the window's height long (settings in world.css).
+         The across arms are written backwards: world.css lays them out right to left.
+         Shown only while the page is at the very top. -->
+    <div class="corner-frame" aria-hidden="true">
+        <div class="corner"><pre class="arm across">.  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★</pre><pre class="arm down">★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  .</pre></div>
+        <div class="corner"><pre class="arm across">.  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★ .  ☆  * ⊹ . ★</pre><pre class="arm down">★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  .</pre></div>
+    </div>
+
+    <!-- links to the sections, near the bottom of the first screen (.section-nav in world.css).
+         Each goes to the heading with that id. -->
+    <nav class="section-nav" aria-label="sections">
+        <span class="scroll-hint" aria-hidden="true">↓</span>
+        <a href="#projects">projects</a>
+        <a href="#media">media</a>
+        <a href="#places">places</a>
+    </nav>
+
+    <main class="world">
+
+        <!-- backdrop: strips stack top to bottom and set the world's height -->
+        <div class="backdrop">
+            <img class="strip" src="images/water.webp" width="1280" height="960" alt="blurry water background" style="--h:880; --zoom-h:1220; --fade-bottom:289; --z:1; object-position: 50% 100%">
+            <img class="strip" src="images/gradient1.webp" width="1281" height="1703" alt="" style="--overlap:289">
+            <div class="strip" style="--h:1300; --from:#3f9fca; --to:#6f84cc; --overlap:200; --fade-top: 200; --mstretch:3.52"></div>
+            <div class="strip" style="--h:800; --from:#6f84cc; --to:#a8a5d4; --overlap:200; --fade-top: 200; --mstretch:3.8"></div>
+            <div class="strip" style="--h:1000; --from:#a8a5d4; --to:#8a8ec6; --overlap:200; --fade-top: 200"></div>
+            <div class="strip" style="--h:1500; --from:#8a8ec6; --to:#869dc9; --overlap:200; --fade-top: 200; --mstretch:2.83"></div>
+            <div class="strip" style="--h:2057; --from:#869dc9; --to:#56689a; --overlap:200; --fade-top: 200; --mstretch:12.7"></div>
+        </div>
+
+        <pre class="thing text" style="--x:80; --y:30; --my:80; --size:32; --min:21px; color:#414a75">
+<strong class="heading space-below">abby martin</strong>
+<a href="https://github.com/abbymartin" target="_blank" rel="noopener">github</a>
+<a href="https://www.linkedin.com/in/abbyvmartin/" target="_blank" rel="noopener">linkedin</a></pre>
+
+<pre class="thing text heading anchor-right" style="--x:1320; --y:310; --my:465; --size:36; --min:25px; color:#303655; text-decoration: underline;">
+<strong>about</strong></pre>
+
+<pre class="thing text about-text" style="--x:900; --y:362; --mx:400; --my:583; --size:22; --min:14px; --mmin:16px; color:#e4eef5">
+<span class="space-below">Interests:</span>
+   hpc, operating systems, networks,
+   hardware/embedded systems,
+   knitting, crossword construction<span style="display:block; margin:1em 0 0 calc(55 * var(--u))"><span class="space-below">🎓 Georgia Tech</span>
+BS CS '26
+    <span class="smaller space-below">systems & architecture + devices</span>
+MS CS '27
+    <span class="smaller">computing systems</span></span></pre>
+
+        <!-- group: move the heron and its ascii together with the outer --x/--y.
+             The inner pre's --x/--y are measured from the group's top-left. -->
+        <div class="thing left-heron" data-parallax="0.15" style="--x:200; --y:260; --w:375; --z:1; --small-scale:1.6">
+            <img src="images/heron1.webp" width="960" alt="flying heron" style="display:block; width:100%; height:auto">
+            <pre class="thing" style="--x:38; --y:64; --size:12.5; --z:2; color:#e4eef5; font-weight: 400">
+
+                      +++++++= ----
+                 ++*+****++*=:--==
+            -==+++++  ++++
+          ==+=--=---=+*   
+          ----::::-----==    
+          :::::::::::----::-=+  
+                  ::::::----:--==  --
+                 :::::::- -::::-:::---
+              ..::.::::::     ---::::::-
+            ::: ..::: :::      -::::::::-\
+           (: ::::/ :--:       -:::::::-
+            ::::::  :---         -:-::--=
+            |::::   --::           -::-==
+            --::    -:::/            -: \ \
+             ::     :::                  \
+                   :::/
+                  :::
+</pre>
+        </div>
+
+        <!-- group: heron2 + its ascii, moved together by the outer --x/--y -->
+        <div class="thing" data-parallax="0.1" style="--x:900; --y:60; --my:120; --w:320; --z:1; --small-scale:1.6">
+            <img src="images/heron2.webp" width="950" alt="flying heron" style="display:block; width:100%; height:auto">
+            <pre class="thing" style="--x:10; --y:55; --size:12; --z:2; color:#e4eef5; font-weight: 400">
+          
+                       ...-.
+                      ..-----..
+                    .----::::
+                  .-----:::::
+                 -:::-:::::::
+         --... .----::::::::
+        -----------::::::::
+        :----------::::::
+       ----------- :::::
+      ---------
+      ..--.-.
+       .-
+</pre>
+        </div>
+
+<pre id="projects" class="thing text heading below-first-screen" style="--x:120; --y:910; --mx:80; --my:1100; --size:36; --min:25px; color:#e4eef5; text-decoration: underline;">
+<strong>projects</strong></pre>
+
+        <!-- projects: scattered down the page, alternating sides. Hovering shows data-text-tip,
+             clicking opens the info box. --my is the height on phones, where most are 1.9x bigger
+             (--small-scale) and the strips behind them have a bigger --mstretch to make room.
+             The first one follows the heading on phones (--past), low enough that its open box
+             starts below it. -->
+        <div class="thing project below-first-screen" data-text-tip="Ghost Fish Tank" style="--x:1005; --y:1080; --my:1300; --past:680; --w:290; --small-scale:1.9; --text-tip-y:281">
+            <img src="images/projects/cube.webp" width="978" height="921" loading="lazy" alt="clear cube on a black stand, with small glowing pixel fish inside" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:-420; --y:-60; --w:560; --mw:1300; --image-y:290">
+                <h2 class="thing heading" style="--x:40; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">Ghost Fish Tank</h2>
+                <p class="thing text" style="--x:40; --y:90; --w:340; --size:16; --mx:80; --my:230; --mw:900; --msize:56; line-height:1.4">
+                    ASCII fish tank that uses the Pepper's ghost effect with a beam splitter cube<br/><br/>
+                    <a href="https://www.adafruit.com/product/5827" target="_blank" rel="noopener">480x480 RGB display</a><br/>
+                    <a href="https://www.adafruit.com/product/5800" target="_blank" rel="noopener">ESP32-S3</a><br/>
+                    50mm beam splitter cube<br />
+                    custom 3d printed stand
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="The Hive Makerspace" style="--x:290; --y:1420; --mx:123; --my:2263; --w:460; --small-scale:1.1; --text-tip-y:137">
+            <picture>   <!-- phones: just the round building -->
+                <source media="(max-width: 700px)" srcset="images/projects/round-building.svg" width="1652" height="815">
+                <img src="images/projects/buildings.webp" width="1400" height="393" loading="lazy" alt="illustration of the GT IDC building in front of Van Leer" style="display:block; width:100%; height:auto">
+            </picture>
+            <div class="thing info" style="--x:300; --y:-60; --w:560; --mw:1300; --image-y:235">
+                <h2 class="thing heading" style="--x:180; --y:15; --size:36; --mx:50; --my:70; --msize:110; margin:0">The Hive Makerspace</h2>
+                <p class="thing text" style="--x:180; --y:105; --w:340; --size:16; --mx:50; --my:500; --mw:1200; --msize:56; line-height:1.4">
+                    <a href="https://hive.ece.gatech.edu/" target="_blank" rel="noopener">The Hive</a> is Georgia Tech's ECE makerspace, run by over 200 volunteers and visited by ~4,000 students each semester.<br/><br/>I've held multiple leadership roles, running communications, planning workshops, and contributing to our custom
+                    user/shift management software: <a href="https://github.com/ECEHive/hums" target="_blank" rel="noopener">HUMS</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="Weather/Transit Display" style="--x:710; --y:1900; --mx:1000; --my:2620; --w:240; --small-scale:1.9; --text-tip-y:320">
+            <img src="images/projects/eink-dashboard.webp" width="800" height="1041" loading="lazy" alt="e-ink screen showing the date, hourly weather and train arrival times" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:100; --y:-60; --w:560; --mw:1300; --image-y:350">
+                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">E-Ink Weather/Transit Display</h2>
+                <p class="thing text" style="--x:180; --y:130; --w:340; --size:16; --mx:80; --my:350; --mw:690; --msize:56; line-height:1.4">
+                    <a href="https://kindlemodding.org/jailbreaking/" target="_blank" rel="noopener">Jailbroken Kindle</a> used as a display for the weather forecast and train times for a nearby station (currently set up for Boston MBTA).<br /><br />
+                    (<a href="https://github.com/abbymartin/eink-dashboard" target="_blank" rel="noopener">project repo</a>)
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="Pear Scarf" style="--x:195; --y:2320; --my:2898; --w:390; --small-scale:1.9; --text-tip-y:238">
+            <img src="images/projects/scarf.webp" width="1300" height="765" loading="lazy" alt="black knitted scarf with green pears, each one more eaten than the last" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:230; --y:-60; --w:560; --mw:1300; --image-y:235">
+                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">Pear Scarf</h2>
+                <p class="thing text" style="--x:180; --y:90; --w:340; --size:16; --mx:80; --my:700; --mw:1140; --msize:56; line-height:1.4">
+                    Handknit scarf with gradually more-eaten pears.<br/><br/>
+
+                    Yarn: <a href="https://www.garnstudio.com/yarn.php?show=drops-alpaca" target="_blank" rel="noopener">DROPS Alpaca</a><br/>
+                    (<a href="https://www.ravelry.com/projects/abbymaybe/pear-scarf-pattern" target="_blank" rel="noopener">Ravelry project</a>)
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="Crosswords" style="--x:925; --y:2800; --my:3197; --w:250; --small-scale:1.9; --text-tip-y:258">
+            <img src="images/projects/crossword.webp" width="900" height="900" loading="lazy" alt="blank 15 by 15 crossword grid" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:-420; --y:-60; --w:560; --mw:1300; --image-y:245">
+                <h2 class="thing heading" style="--x:40; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">Crosswords</h2>
+                <p class="thing text" style="--x:40; --y:90; --w:340; --size:16; --mx:80; --my:230; --mw:640; --msize:56; line-height:1.4">
+                    I've made one crossword published in the New York Times (<a href="https://www.nytimes.com/crosswords/game/daily/2025/08/01" target="_blank" rel="noopener">Friday, August 1, 2025</a>).<br /><br/>
+                    I'm also on the 2027 roster for Lil <a href="https://avxwords.com/" target="_blank" rel="noopener">AVCX</a>, where I'll be constructing midi crosswords.
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="WordSync" style="--x:440; --y:3240; --my:3514; --w:320; --small-scale:1.9; --text-tip-y:151">
+            <img src="images/projects/word-sync.webp" width="1100" height="490" loading="lazy" alt="keyboard keys spelling word sync" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:160; --y:-60; --w:560; --mw:1300; --image-y:735">
+                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">WordSync</h2>
+                <p class="thing text" style="--x:180; --y:90; --w:340; --size:16; --mx:80; --my:230; --mw:1140; --msize:56; line-height:1.4">
+                    Crossword wordlist management web app.<br/><br />
+                    I made this to have a way to add and rescore entries from anywhere and keep my wordlist updated using GitHub.<br/>
+                    (<a href="https://github.com/abbymartin/wordsync" target="_blank" rel="noopener">project repo</a>)
+                </p>
+            </div>
+        </div>
+
+        <!-- books: filled from books.json, which the deploy builds from Hardcover
+             (scripts/hardcover.py). Missing books are left out.
+             Placed by its bottom edge, so titles that wrap more on narrow windows grow
+             upward into the empty space above instead of down the page.
+             --my is the bottom edge on phones, where the song is the lowest part.
+             The top song from song.json (scripts/spotify.py) goes at the row's left end,
+             --w units from its right end; on phones it goes below the books.
+             The heading sits just above the row, however tall it gets (.books .heading
+             in world.css), and shows even with no books or song. -->
+        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:4118; --w:1290; --my:4442; color:#e4eef5">
+            <pre id="media" class="thing text heading" style="--size:36; --min:25px; text-decoration: underline;">
+<strong>media</strong></pre>
+        </div>
+
+        <!-- places: one cluster per city, alternating left / right, each further down.
+             Each section's --x/--y counts from the places top-left, each photo's from its section's.
+             Phones: the places stack top to bottom, each opened by tapping its heading (world.css) -->
+
+        <pre id="places" class="thing text heading" style="--x:80; --y:4165; --my:4512; --size:36; --min:25px; color:#303655; text-decoration: underline;">
+<strong>places</strong></pre>
+        <pre class="thing text heading" style="--x:100; --y:4225; --my:4575; --size:22; --min:16px; color:#303655;">
+where I've lived for at least 3 months</pre>
+
+        <div class="thing photos" style="--x:0; --y:4345; --my:4663; --w:1440; --place-gap:240">
+            <figure class="thing world-map" role="img" aria-label="ascii map of North America and Europe with stars on Boston, NYC, DC, Atlanta, Boulder and Barcelona" style="--x:56; --y:-50; --size:6.88"><pre>
+ #          :++++###########:    +####    ::+######:+########++             :#+#########################++++:
+##+ # ##:   :##############::  :+ ++#+:      #++  :  :########+:            :## +###########################
+###########+::  #####+:::+#+   ### :###:++   ###+  :  :+######+                 ##########################:                                         :
+###############      ++++      :#:  ###+##  +###:     :::######+              #+#####################++:                                            ++
+##############+::+++::#####++++#+++####### :####+    ##:: ########:          :####################+                                                 ##
+########++###########+##########################+         #########+:        +####################                                                 ###
+####+++  :++################################:+:         :##::##:+###+        :##################+            :     ::                             ####
+######+  :+#############################++#:+:          :######  :#+          ##############+::             ++++#####+                           +####
+######+++################################## ###:    +######:####:              ############                  +########:                         +#####
+##################################+#####++  ####+    :   :#######+             +###########                   ######:                          #######
+############################+##########:    :+   :  :      ###++##              ##########:                     :+                           +########
+##################++########+########+        :+     :      :+#+ :               ########:                                                 +##########
+##############: :+##################+             + +#####:                       #######                                                 ############
+#############::+####################                :######+:                      ++###+                                                 ############
+###################################                  ########     :                   +#                                                  ############
+###################+++#############                 +########    ##                                                                       +####+##+###
+#####################################               +#########+:####                                                           ++         :##:  #+####
+########################### #########:               :###############                                                         :##+:           :  ####+
+#########################################+            ###############:                                                        :###           ##  :###:
+############################################:        #################:                                                       :+##+          ##:+:+
+################################################   #####################+                                                  :##+ :##+         :#: :   :
+#############################++ ################   +#+####################+                                               +###   +##+      :++########
++##############################::###############+   #######################                                               :###  ######   +############
+ +###############################+################:+####################+++                                               ::    +####+  +#############
+ ++############################+################################+++++++  ++                                                    :+     ################
+   ++:########################################################+::: ::    ##++                                                      ++#################
+    :++#################################+   +################+###+      #####+                                                  +#####################
+     #################################+ :+:  :####################           +                                                    +###################
+     ######################################::+: ::################++++:                                                            +#############++###
+     #####################################+ ###  +############+  #+:                                                               ##########+###   ##
+     #####################################: ####+##:++######                                                               :#++++++#####::+:   +##+  :
+     #####################################+:###+::+########<b data-city="Boston"></b>                                                               +##########<b data-city="Barcelona"></b>+     :  :##+:
+     ###################################################<b data-city="NYC"></b>:                                                                 :#########:       +:    +##
+     +##################<b data-city="Boulder"></b>###########################<b data-city="DC"></b>##+                                                                   #########:        +       +
+      +###############################################+                                                                    +########              ++
+       +##############################################:                                                                       #+::   ::+++++++#:   :
+        +#############################################                                                                        ++:::+###########+
+          :+#################################<b data-city="Atlanta"></b>#####+:                                                                        +#################:
+            +####################################+                                                                         ########################+
+             #+ +################################                                                                         +##########################+
+              ++ ##################: ::+:      ##                                                                         ############################
+               #+ :#############+              :##                                                                     ++#############################
+                :#  ############+               +#                                                                    +###############################
+                 :+  :##########:                                                                                    #################################
+                   :   +########                ::                                                                  ##################################
+                        ########:        ::       :++:                                                             ###################################
+                        +########      +##+          :+:  ::                                                        ##################################
+                          ++######+:+++###                +++:                                                      ##################################
+                             :+##########+                                                                          ##################################
+                                     +########+                                                                    ###################################
+                                        :++####                                                                    +##################################
+                                           :##+          :+ ::                                                      +#################################
+                                            :+#:       ###++#####++#++                                                +###############################
+                                               :+#: #+################+:                                               ###############################
+                                                     ####################:                                               +############+++#############
+                                                     #########################+                                            :++:: :::      +#++########</pre></figure>
+            <div class="thing place" style="--x:753; --y:-46; --w:615; --h:777; --place-bg:#9395ca">
+                <figure class="thing skyline" role="img" aria-label="ascii art of the New York City skyline" style="--size:13.9; color:#e4eef5; font-weight:700"><pre>
+                                                        .
+                                                        .
+                                                        +
+                                                      .:-=.
+                                                      =.-++
+                                                      =.-+=
+                                                      =:=++
+                                                      =:=++               +***.
+                                                      =:+++           .=  +***.                  ......+
+                                                      -:+++           -=. +***. ==-=-.    ===   .-=-===+.     .--+.            ...--==.
+                                        =---.==++.=.  --+++++.        -=-=+***.......-   .::::=. -=-==-++    =:-:=+   .=.      -::.:+=-=
+                .                       =-::----=-+*+ --+++-=++       -=:-==**..:....-..==.:-:=+------==-... -.--+=--=::++ ..=.-::.:+--=
+               ++         .=..        =---:::---:-++==--++=:+*=.     .--:-==*+===-:-::-+----=+-==-=++-+:=-:==:.-=-...:::+=..:.--::.:+-:+.
+    =.         +=.      .+-=++.      ==+++-.:---:-===--=++-:+*=-==-  -:-----*+::==.-=-=+=...=+--=--=+--:+=:-:.::=:...:::+=..:::::..:+-.+.
+    -===+=...=.==+.+ .===---++=--==:::=+==:.:::++++==-:-==:-=++=---=-:-=--:-++::--.-=-=+=..:--=-=-:-=:-:==-::.::--...:::+=..::-:.::--:-=.
+  .-=--=--=-=+===+====-=--:---::.-+-..=-:.--.::++==--::.--:===--:--:..---:.-=::.--.-=:-+-....-+==..:--+=::=::.:::::..:::+=..:-::.:.::.=+.
+==-==---:--:-==-==-:--:::::-::::.:=-.::.:.::..:+=::::..:--:=-::-===-:.::-:.--:.--..:::==-....-===:-:.=++-.:...........::=-..:::....:..-++   .==-.
+------:::---::-:---:-:::::---:::::--:::::::::::=-.--::::::::-:::----:::::::---.==:::::-=-:::-==+=-=-:-::----:::-::::::-:--:--:::::-:-===---::--.-.. .----</pre></figure>
+                <img class="thing map" loading="lazy" src="images/places/nyc/map.svg" alt="map of Manhattan" style="--x:7; --y:519; --w:557; --z:0; --phone-map-crop:200; --phone-map-gap:-35">
+                <div class="thing photo" data-text-tip="end of my 17-mile Manhattan&#10;tip-to-tip walk" style="--x:300; --y:68; --w:267; --text-tip-x:4; --text-tip-y:-49"><img src="images/places/nyc/statue-of-liberty.webp" width="960" height="1152" loading="lazy" alt="statue of liberty"></div>
+                <div class="thing photo on-map" data-text-tip="Fort Tryon Park&#10;(Upper Manhattan)" style="--x:330; --y:408; --w:240; --text-tip-x:0; --text-tip-y:322"><img src="images/places/nyc/fort-tryon-park.webp" width="960" height="1280" loading="lazy" alt="fort tryon park"></div>
+                <div class="thing photo" style="--x:40; --y:68; --w:240"><img src="images/places/nyc/central-park.webp" width="960" height="1280" loading="lazy" alt="central park"></div>
+                <div class="thing photo" style="--x:0; --y:408; --w:310"><img src="images/places/nyc/manhattan-view.webp" width="960" height="745" loading="lazy" alt="manhattan view"></div>
+                <pre class="thing text heading" style="--x:40; --y:0; --size:24; --min:12px; color:#303655">
+<strong>New York City</strong><span class="br">&#10;</span>Summer 2026</pre>
+            </div>
+            <div class="thing place" style="--x:56; --y:434; --w:620; --h:729; --place-bg:#8993c7">
+                <figure class="thing skyline" role="img" aria-label="ascii art of the Boston skyline" style="--size:13.9; color:#e4eef5; font-weight:700"><pre>
+                                              ...... .
+                                           -------=*=**
+                                          .-======+*=**                                                .
+                                          .=+++++=+*=**                                              ++=++*
+                                          .=======+*=**                                             .=--++*.
+                                          .---====+*=**                                             +--=***.
+                              .*          .-======+*=+*                                             +-==****
+                            .====+        .====-==**=+*                                             +--=****
+                           +-======   ...===-=====+*=+*           +==*+* .++=+++.        ..  .      *===****
+                           =:=====-. ==++===++==+=+*=+*           =-=+++.===---=. ......=--+==+. .+++===****.  .....
+            . ..           =:-=====. =+++++++**===+*++*           ===+++.====--=..-+++++====-+===+--:-==***+===+++++++++.
+      .-  -:-----=......   =:-======.-======++*+=++*=++.... .=...+=-=+++.==::-==++:++=++=-=--+++=+=---==+**====*++++*+-+*.           .-===+           .
+-----=::=-::=--::-==-:-==..-:-===--=-:=--==---=-+++++-=+=-:==:-===--=+==---::---=+:=----===--++===--:---++=---==--=----==-====++==+.=-.-=====------------
+::::::::::::-::::--::::-::--::-:::::::::::--::-:-===-:::-:::-:::-::--::::.:::::::-::--::::------::--::----:::--:::::::-:::::::::--:::::---::::--:--::::::</pre></figure>
+                <img class="thing map" loading="lazy" src="images/places/boston/map.svg" alt="map of Cambridge and Boston" style="--x:-56; --y:601; --w:623; --z:0">
+                <div class="thing photo" style="--x:60; --y:41; --w:240"><img src="images/places/boston/copley-square.webp" width="960" height="1280" loading="lazy" alt="photo from boston"></div>
+                <div class="thing photo" data-text-tip="why did the turkey cross the road?" style="--x:320; --y:41; --w:240; --text-tip-x:0; --text-tip-y:-24"><img src="images/places/boston/wild-turkey.webp" width="960" height="1280" loading="lazy" alt="photo from boston"></div>
+                <div class="thing photo" style="--x:260; --y:381; --w:360"><img src="images/places/boston/charles-river.webp" width="960" height="720" loading="lazy" alt="photo from boston"></div>
+                <div class="thing photo on-map" data-text-tip="Isabella Stewart Gardner Museum" style="--x:0; --y:381; --w:240; --text-tip-x:0; --text-tip-y:326"><img src="images/places/boston/gardner-museum.webp" width="960" height="1280" loading="lazy" alt="photo from boston"></div>
+                <pre class="thing text heading" style="--x:60; --y:0; --size:24; --min:12px; color:#303655">
+<strong>Boston</strong>  Fall 2025</pre>
+            </div>
+            <div class="thing place" style="--x:798; --y:1229; --w:602; --h:708; --place-bg:#8799c8">
+                <figure class="thing skyline" role="img" aria-label="ascii art of the Flatirons in Boulder" style="--size:13.9; color:#e4eef5; font-weight:700"><pre>
+                       ^^^^^^^^^^^^^^^^^^^^-
+                 ^^%#^##^^^''^^'^'^^^^^^'^^''-                                                                ^^^^^-^
+              ^^'^###%%#*#*#'''''''''^''''''''''-                                       ^#%^^^^^^^^^^^^^^^^^^^^^^^^^''^^^
+           ^'''''###%%%^*#%%^''''''''''''''''''''''-                                 ^#^^^^^##^##^^^^^^^^^^#^^^^^'''''^^^^^^^^^
+^^^^^'^^'^^^''.''''###''''^^^''''^^^'''^''^'''''''''^#^'-                         ^^^^^^'''^^^^#^^^^#%#%^^^^^#@%#^''^'''^^^''^^^^--^^^^
+'''^^''''*%#''.''''^^''.''^^^''^^^##^''''^#''^''''#@#^^''''^^-^^^^^            %^^^^^^''''''^^'''^^^^^^#'^@%*#@%%^''^''''^^''^^^^''''^^^--^
+''^#'''''*%#'''''''%**#''''%^'*##^^@@#''''^''^''^%@@^'^%'''^^^^^''''^^^^''^^^%%^^'^^#^^'''''''''^#'''^'^^^%@%^%@%^^'^^^''^^^##@%'^^''^^^^^%@@@
+'#'''.''.#*''^''''^''##'''''^'^#%^%@@@@@#'.'''''##@^''#@^''^^'^''''''''^^'^^##'^^'''#'^^'''''^#%%#''^#^'^'^^%##@@^^^'^^^''^%@@@%^''''^##%^^@@@@^^^^^^
+#^##'..'^'^..'''^''..'#''.''....'.'%@@@@@^'''^^^^'^^'''^^''^^^'''''''^'''^^*#^##''''^'''^^''^@@##%^'''^''^%^^^^#^^^'''''^^^@@@@%'^^'^%%%@%^^@@@@#^^^^^^^^
+.'''..'#^'''.'''''....'..''.....'..''%@@%^'''''''''''^^''''^^'##^''''''^##^@^'#%^'^%@#^'##^^@%#^^''''''''^@%^''^'^'^^''^^'^%#@@%'^^'#%#%@#^^^%@@#%^''''''
+'''''....'.......'....'........'''..'''''''''''^^^'^^^^''''^^^''''''''^*#''^''^^''^#*^^''^^##^^^''^''^'''^#^''''^'^%#^'''^%@#%@#^^^''^#@^^'^'^^#^^^^^^''^
+.............'''....................''''''''''^^^^^^^^''''^^^'''''''^^^''''''^^''''''^''''^^^^''-'''''^'^'^^^^''^^%#^'''''''''^^^^^^^'^'^^^^^^'''^^^^^^^^
+...................................''''''''^''''---------^^^^^'''''^*^^^@##''''''''^''''^''''--''--^^--^'''^'^'^^'''''''''''''''^^^''''''^^'-''''''---^^^
+........'..........'.......'^''^'''''---------'-'''-'''------^^-'''^^^-^^^^^^^-'''''''-----'-----^-^^---''''''''''''''''''''''''''''''''''''-'-''''''''''</pre></figure>
+                <img class="thing map" loading="lazy" src="images/places/boulder/map.svg" alt="map of Boulder" style="--x:5; --y:547; --w:591; --z:0">
+                <div class="thing photo" data-text-tip="Chautauqua Park" style="--x:-30; --y:103; --w:350; --text-tip-x:4; --text-tip-y:4"><img src="images/places/boulder/chautauqua-park.webp" width="839" height="519" loading="lazy" alt="chautauqua park"></div>
+                <div class="thing photo on-map" data-text-tip="Rocky Mountain&#10;National Park" style="--x:340; --y:47; --w:262; --text-tip-x:-79; --text-tip-y:553"><img src="images/places/boulder/rmnp-view.webp" width="960" height="1000" loading="lazy" alt="rocky mountain national park view"></div>
+                <div class="thing photo on-map" data-text-tip="Rocky Mountain&#10;National Park" data-text-tip-phone="" style="--x:261; --y:340; --w:340; --text-tip-x:0; --text-tip-y:260"><img src="images/places/boulder/rmnp-alpine-lake.webp" width="960" height="720" loading="lazy" alt="alpine lake"></div>
+                <div class="thing photo on-map" data-text-tip="Boulder has a teahouse from&#10;its sister city in Tajikistan" style="--x:1; --y:340; --w:240; --text-tip-x:0; --text-tip-y:324"><img src="images/places/boulder/teahouse.webp" width="960" height="1280" loading="lazy" alt="teahouse"></div>
+                <pre class="thing text heading" style="--x:-30; --y:27; --size:24; --min:12px; color:#303655">
+<strong>Boulder, CO</strong><span class="br">&#10;</span>Summer 2025</pre>
+            </div>
+            <div class="thing place" style="--x:56; --y:1601; --w:565; --h:687; --place-bg:#8298c5">
+                <figure class="thing skyline" role="img" aria-label="ascii art of the Sagrada Família in Barcelona's Eixample" style="--size:13.9; color:#e4eef5; font-weight:700"><pre>
+                                                                          +
+                                                                          |
+                                                                         =+*
+                                                              *       +  =+*  +                                    ==
+                                                              +       -  =+*  -                           ==      =+*+
+                                                              +       -  =+*  -                         -==  --   =+*+ =-
+. .....:..... :::....:... ::....:.:::::::.....:::. .::.::    =+*     -=* =+* *=-   :::: ::::::::::: ::::-==--:::..=+*+:=-... .......:::. ::::.:::::: ::::
+                                                             =+*    *-=+ =+* +=-*
+.::   .::::::....   ..::...:::.   ::..::::...   :::::::::    =+*    +-=+ =+* +=-+  :::::   .:......:::   ::...::::::   ......:.:::   ......:::::   ::::..
+  ------------   ------------   ------------   ----------   -=+*+   +-=:*=+*=:*-+  ------  ------------   ------------   ------------   ------------   --
+                                                            -=+*+  +:*+:*=+*+:*+:* .  .
+:::..:.   .......:::::.   .:::::::::::::   :..........      -=+*+=:=:*=:*=+*=:*=:*-+--+-        :::::::....   :.::::::::::::   ::::::......:   .::.:.....
+...: .:...       :::.. :::.:      ::::: :.:::       ..      -=+*+:=+:*+:*=^*+:*+:*=:=:=:+ .     ::       ::::. ..:::      ::::: :::::       ....: ::...
+   ---------------   ---------------    --------------    -=+=-=:=-=:*=:/=+=\:*=:*-:-:-:-+      --------------    ---------------   ---------------    --
+                                                          ==+*=:=-=+:*/==.:.==\+:*=:=:=:=+
+.............   :::::..::...:::::   ::::.::::::......     -=+*+=:=-=/==/.:+:.\==\*-+-+-+-+-      ...::.......:::::   :::...:::::....::   ::::::::::::::::
+     ...... ..::::        :::...  ::::..       ::....     -=+*+:=-=+/./..:+:..\.\*=:=:=:=:=      :::::.       .:....  ::::..        :::::: ::::::
+-------    ------------------    ------------------       -=+*+=:=-/../..:::..\..\=+=+=+=+=        ------------------    ------------------    ----------</pre></figure>
+                <img class="thing map" loading="lazy" src="images/places/bcn/map.svg" alt="map of Barcelona" style="--x:-56; --y:610; --w:531; --z:0">
+                <div class="thing photo" data-text-tip="F1 Spanish GP" style="--x:0; --y:84; --w:305; --text-tip-x:4; --text-tip-y:4"><img src="images/places/bcn/f1-spanish-gp.webp" width="960" height="744" loading="lazy" alt="photo from barcelona"></div>
+                <div class="thing photo on-map" data-text-tip="View from Montjuïc" style="--x:325; --y:340; --w:240; --text-tip-x:80; --text-tip-y:325; --phone-overlap:100"><img src="images/places/bcn/montjuic-view.webp" width="960" height="1280" loading="lazy" alt="photo from barcelona"></div>
+                <div class="thing photo" style="--x:325; --y:0; --w:240;"><img src="images/places/bcn/street.webp" width="960" height="1280" loading="lazy" alt="photo from barcelona"></div>
+                <div class="thing photo on-map" data-text-tip="View from Montserrat,&#10;one of my favorite hikes ever" style="--x:28; --y:340; --w:277; --text-tip-x:0; --text-tip-y:285"><img src="images/places/bcn/montserrat.webp" width="960" height="959" loading="lazy" alt="Montserrat"></div>
+                <pre class="thing text heading" style="--x:0; --y:1; --size:24; --min:12px; color:#303655">
+<strong>Barcelona</strong><span class="br">&#10;</span>Summer 2024</pre>
+            </div>
+            <div class="thing place" style="--x:816; --y:2334; --w:584; --h:686; --place-bg:#7a90bf">
+                <figure class="thing skyline" role="img" aria-label="ascii art of the Atlanta skyline" style="--size:13.9; color:#e4eef5; font-weight:700"><pre>
+                                                      *
+                                                     +-
+                                                    +---
+                                                   +==-==*                                 *+++++++++*
+                                                  =========                              + ++++++++=-=
+                                                 +---=---=-           ==                +=*++++++++=--
+                                                 +---------         +----=             =--:*+++++++---
+                                                 +---------        *-::-:-+            =-=-**++++++---
+                                                 +---=---=-        =------= +++++++++ =--==*+++++++---
+                                                 +--==---=-        =---=--=*--:------=---=====-=---:--
+                                   **+***        +====---=-        =---=--=*-::::::.::-::====-------=-
+    ----::----=                ++++==++++        +=-==---========+++=====-=*-::::::.::-::==========-==
+    -=---------        ++=====++++++=+=======++  +=-=---=+==-:+++**+++=+=-+=:...:::.:--::==========-==            +++++=- -== -  =======+=
+    ----------=       ===--=====+=======--:---=  +--=---=+==-:=***+==++=--+=.......:::-:-+++=++=-----------:-=+*+++++++++===+=====-------==
+    ------==-===---==+++======+=-=----==--:--:-  =------=+==--=***++=++===+=:.......::-:-==-----::--.-::::::::-++++++++=====+=-+=--:::-:-==
+    -===-=-=-------++=++========-==---==--:--:-  ======++*==--=***++=++===+=:.......::-:-==-----:::-:----::-:::=====+++-----==-::----====--   ''''''''^^'
+    ============---+===+======++-=--=-====--=--++=======+*=+=+==++++=+++-=+=:......:::-:-=-----::.:-.--:-----=:=====+++===-==---=--=--===::......'''''''.
+===+=======----=-=-=--==========-=----===------=-=++====++=+++---====++=-=*=:.....::----====---:::::.-:------=:=====+++===--+====+===-=-=:-''''''''''''^^</pre></figure>
+                <img class="thing map" loading="lazy" src="images/places/atl/map.svg" alt="map of Georgia Tech" style="--x:-6; --y:543; --w:596; --z:0">
+                <div class="thing photo" data-text-tip="30th-floor view" style="--x:6; --y:59; --w:294; --text-tip-x:4; --text-tip-y:4"><img src="images/places/atl/30th-floor-view.webp" width="960" height="851" loading="lazy" alt="atlanta traffic"></div>
+                <div class="thing photo on-map" data-text-tip="Go Jackets! 🐝" style="--x:260; --y:340; --w:240; --text-tip-x:0; --text-tip-y:324"><img src="images/places/atl/tech-tower.webp" width="960" height="1280" loading="lazy" alt="tech tower"></div>
+                <div class="thing photo" data-text-tip="Tech Green" style="--x:320; --y:38; --w:264; --text-tip-x:130; --text-tip-y:8"><img src="images/places/atl/tech-green.webp" width="960" height="1024" loading="lazy" alt="tech green"></div>
+                <div class="thing photo on-map" style="--x:0; --y:340; --w:240"><img src="images/places/atl/beltline-bear.webp" width="960" height="865" loading="lazy" alt="beltline bear sculpture"></div>
+                <pre class="thing text heading" style="--x:6; --y:18; --size:24; --min:12px; color:#303655">
+<strong>Atlanta</strong>  2023-2027</pre>
+            </div>
+            <div class="thing place" style="--x:82; --y:2709; --w:650; --h:692; --place-bg:#7388b8">
+                <img class="thing map" loading="lazy" src="images/places/dc/map.svg" alt="map of Leesburg, Virginia" style="--x:-82; --y:432; --w:736; --z:0; --phone-map-shift:-140; --phone-map-gap:-380">
+                <div class="thing photo" data-text-tip="Shenandoah National Park" style="--x:300; --y:58; --w:350; --text-tip-x:8; --text-tip-y:-25"><img src="images/places/dc/shenandoah.webp" width="960" height="720" loading="lazy" alt="shenandoah national park"></div>
+                <div class="thing photo" style="--x:40; --y:0; --w:240;"><img src="images/places/dc/washington-monument.webp" width="960" height="1280" loading="lazy" alt="washington monument"></div>
+                <div class="thing photo" data-text-tip="Great Falls" style="--x:0; --y:340; --w:360; --text-tip-x:5; --text-tip-y:5"><img src="images/places/dc/great-falls.webp" width="900" height="570" loading="lazy" alt="great falls"></div>
+                <div class="thing photo" data-text-tip="beautifully brutalist DC Metro" data-text-tip-phone="beautifully brutalist&#10;DC Metro" style="--x:380; --y:340; --w:250; --text-tip-x:0; --text-tip-y:330"><img src="images/places/dc/dc-metro.webp" width="960" height="1254" loading="lazy" alt="dc metro"></div>
+                <pre class="thing text heading" style="--x:308; --y:0; --size:24; --min:12px; color:#303655">
+<strong>Virginia/DC 🏠</strong></pre>
+            </div>
+        </div>
+
+        <!-- back to the top of the page, at the right end just above the bottom trim -->
+        <a class="top-link" href="#">top ↑</a>
+
+        <!-- bottom trim: ascii border along the very end of the page, matching the corner frame -->
+        <div class="bottom-trim" aria-hidden="true"><pre>★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  . ★ . ⊹ *  ☆  .</pre></div>
+    </main>
+
+    <script src="world.js"></script>
+    <script>
+        // corner frame: hidden once the page scrolls away from the very top
+        const atTop = () => document.documentElement.classList.toggle('scrolled', scrollY > 0);
+        addEventListener('scroll', atTop, { passive: true });
+        atTop();
+
+        // your own click actions go here
+        world.actions.grow = el => world.next(el);
+
+        const make = (tag, cls, text) => {
+            const el = document.createElement(tag);
+            if (cls) el.className = cls;
+            if (text) el.textContent = text;
+            return el;
+        };
+        const cover = (src, alt) => {
+            const img = make('img');
+            img.loading = 'lazy';
+            img.src = src;
+            img.alt = alt;
+            img.onerror = () => img.remove();
+            return img;
+        };
+
+        // books: { books: [{ label, title, author, cover }, ...] }
+        fetch('books.json').then(r => r.ok ? r.json() : {}).then(data => {
+            for (const b of data.books || []) {
+                const card = make('div', 'book');
+                card.append(make('span', 'label', b.label));
+                if (b.cover) card.append(cover(b.cover, `cover of ${b.title}`));
+                const text = make('div', 'text');
+                text.append(make('span', 'title', b.title), make('span', 'author', b.author));
+                card.append(text);
+                document.getElementById('books').append(card);
+            }
+        }).catch(() => {});
+
+        // song: { label, title, artist, cover }
+        fetch('song.json').then(r => r.ok ? r.json() : {}).then(song => {
+            if (!song.title) return;
+            const card = make('div', 'song');
+            const body = make('span', 'body');
+            if (song.cover) body.append(cover(song.cover, `album cover of ${song.title}`));
+            body.append(make('span', 'title', song.title), make('span', 'artist', song.artist));
+            card.append(make('span', 'label', song.label), body);
+            document.querySelector('#books > .heading').after(card);
+        }).catch(() => {});
+    </script>
+</body>
+
+</html>

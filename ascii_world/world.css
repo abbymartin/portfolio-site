@@ -1,0 +1,636 @@
+/* ascii_world foundation
+   ----------------------------------------------------------------
+   The world is designed at a fixed width of 1440 units and scales
+   to the window width. One unit = 1px when the window is 1440 wide.
+   Every size below is written in units via var(--u).
+   ---------------------------------------------------------------- */
+
+:root {
+    --design-width: 1440;
+    --grain: 0.4;           /* film grain strength, 0 turns it off */
+    --ink: #e4eef5;         /* default text color */
+    --phone-stretch: 2;     /* phones: default vertical stretch of every strip (see small screens) */
+}
+
+/* no bounce; the color also tints the phone address bar (theme-color in index.html) */
+html { background: #1c1c1e; overscroll-behavior: none; }
+/* scrollbar: the handle, then the track behind it */
+html { scrollbar-color: #303655 #869dc9; }
+body { margin: 0; }
+
+/* links take the color of the text around them, visited or not */
+a, a:visited { color: inherit; }
+
+/* ---------- world ---------- */
+
+.world {
+    position: relative;
+    container-type: inline-size;
+    overflow: clip;          /* hides things drifting off the edges */
+    color: var(--ink);
+    font-family: "Figtree", sans-serif;
+}
+
+/* one unit, usable by anything inside .world */
+/* --v is the vertical unit: the same as --u, times --stretch (2 on phones, see below) */
+.world * { --u: calc(100cqw / var(--design-width)); --v: calc(var(--u) * var(--stretch, 1)); }
+
+/* ---------- backdrop: strips stacked top to bottom ----------
+   The strips set the height of the world.
+   <div class="strip" style="--h:900; --from:#3f9fca; --to:#33635e"></div>   gradient, top to bottom
+   <img class="strip" src="..." width="1440" height="900">      image slice
+
+   Layering strips:
+   --overlap:200   slides this strip up 200 units over the strip above it
+                   (everything below moves up too, so the world gets shorter)
+   --fade-top:200     the top 200 units fade in from transparent
+   --fade-bottom:200  the bottom 200 units fade out to transparent
+   --z:1              put this strip on top of its neighbors
+                      (by default a later strip sits on top of an earlier one)
+
+   Later strip fades in over the one above:   2nd strip  --overlap:250; --fade-top:250
+   Upper strip fades out over the one below:  1st strip  --fade-bottom:250; --z:1
+                                              2nd strip  --overlap:250 */
+
+.backdrop { isolation: isolate; will-change: transform; }
+
+.strip {
+    display: block;
+    position: relative;     /* keeps later strips on top, image or gradient */
+    z-index: var(--z, auto);
+    width: 100%;
+    height: calc(var(--h) * var(--v));
+    margin-top: calc(var(--overlap, 0) * var(--v) * -1);
+}
+/* gradient strips: the fades are part of the gradient itself (transparent at the very
+   top and bottom), which is much cheaper to redraw when zooming than a mask */
+div.strip {
+    --top: calc(var(--fade-top, 0) * var(--v));
+    --bottom: calc(100% - var(--fade-bottom, 0) * var(--v));
+    background: linear-gradient(transparent,
+        color-mix(in srgb, var(--from), var(--to) calc(var(--fade-top, 0) / var(--h) * 100%)) var(--top),
+        color-mix(in srgb, var(--from), var(--to) calc(100% - var(--fade-bottom, 0) / var(--h) * 100%)) var(--bottom),
+        transparent);
+}
+/* world.js sets an image strip's --h from its proportions; when stretched taller on
+   phones it fills the height and crops the sides instead of squashing.
+   Its fades are a mask, since an image can't carry them itself. */
+img.strip {
+    height: calc(var(--h) * var(--v));
+    object-fit: cover;
+    --fades: linear-gradient(transparent,
+        #000 calc(var(--fade-top, 0) * var(--v)),
+        #000 calc(100% - var(--fade-bottom, 0) * var(--v)),
+        transparent);
+    -webkit-mask-image: var(--fades);
+    mask-image: var(--fades);
+}
+/* wider than phones: --zoom-h:1220 on an image strip draws the picture that many units
+   tall, with the extra height off the top, so what's in it (the waterline) sits higher.
+   The strip still ends in the same place, and nothing below it moves. */
+@media (min-width: 701px) {
+    img.strip {
+        height: calc(var(--zoom-h, var(--h)) * var(--v));
+        margin-top: calc((var(--h) - var(--zoom-h, var(--h)) - var(--overlap, 0)) * var(--v));
+    }
+}
+
+/* ---------- things: anything placed in the world ----------
+   style="--x:320; --y:1800"      top-left corner, in units from the world's top-left
+   optional: --w (width)  --size (font size)  --z (stacking order) */
+
+.thing {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--v));
+    width: calc(var(--w) * var(--u));   /* ignored unless --w is set */
+    z-index: var(--z, 1);
+    margin: 0;
+    font-size: calc(var(--size, 16) * var(--u));
+    line-height: 1.1;
+    color: inherit;
+    text-decoration: none;
+}
+/* fonts: body text is Figtree, ascii art (any pre) stays monospace,
+   class="text" switches a pre back to Figtree, class="heading" uses Poppins */
+pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
+.thing.text { font-family: "Figtree", sans-serif; }
+.thing.heading, .thing .heading { font-family: "Poppins", sans-serif; }
+/* extra space under one line of a pre: <span class="space-below">the line</span> */
+.space-below { display: inline-block; padding-bottom: 0.3em; }
+/* smaller text within a pre: <span class="smaller">some words</span> */
+.smaller { font-size: 0.8em; }
+
+/* class="thing anchor-right": --x is where the thing's RIGHT edge goes, so it grows
+   leftwards (top-right corner at --x/--y). For things directly in the world, not
+   inside a group. */
+.thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--x)) * var(--u)); }
+
+/* class="thing anchor-bottom": --y is where the thing's BOTTOM edge goes, so it grows
+   upwards. On phones --my, if given, is the bottom edge too. Uses translate, so it can't be combined with data-parallax. */
+.thing.anchor-bottom { translate: 0 -100%; }
+
+/* ---------- groups: things inside a thing ----------
+   A thing inside another thing is placed from the outer thing's top-left,
+   so moving the outer --x/--y moves everything inside together.
+   These resets stop the inner thing inheriting the outer one's numbers;
+   its own style="--x:..; --y:.." still wins. */
+.thing > .thing { --x: 0; --y: 0; --w: initial; --z: initial; --small-scale: initial;
+                  --mx: initial; --my: initial; --mw: initial; }
+/* inside a group nothing stretches, so ascii stays lined up with its image */
+.thing .thing { top: calc(var(--y) * var(--u)); }
+
+/* ---------- small screens ----------
+   Everything scales down with the window. Two ways to push back on phones:
+
+   class="thing text"      readable text: never smaller than --min (default 14px),
+                           or --mmin on phones if given.
+                           ASCII art should NOT get this, so it keeps its shape.
+   --small-scale:1.3       below 700px wide, this thing is 30% bigger, image and ascii
+                           together, growing from its center. Its --x/--y and
+                           everything else are unchanged. Put it on a group's outer div. */
+
+.thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--min, 14px)); }
+
+@media (max-width: 700px) {
+    /* phones: strips are --phone-stretch times taller (set at the top), so scenes spread
+       over more scrolling. A strip with its own --mstretch:1.5 uses that instead; its
+       overlap and fades stretch with it. Things directly in the world move with the strip
+       they sit in: world.js works out their phone position (--py) from their --y, or from
+       --my if given (a desktop-style --y used only on phones). Sizes of things and the
+       layout inside groups don't change. 1 = off. */
+    :root { --stretch: var(--phone-stretch); }
+    .world .strip { --v: calc(var(--u) * var(--mstretch, var(--stretch))); }
+    .world > .thing { top: calc(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u)); }
+    .world > .thing { left: calc(var(--mx, var(--x)) * var(--u)); }
+    .world > .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--mx, var(--x))) * var(--u)); }
+    /* the about text moves further left on narrow phones, so its longest line (about 255px) fits */
+    .world > .thing.about-text { left: min(var(--mx) * var(--u), 100cqw - 265px); }
+    /* class="below-first-screen": starts at least --past units (default 60) past the bottom of the first
+       screen. lvh is the screen's height without the browser's own bars, so the thing
+       doesn't show behind a see-through bar either. Always below the section nav too. */
+    .world > .thing.below-first-screen {
+        top: max(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u), 100lvh + var(--past, 60) * var(--u),
+                 var(--nav-top) + 70px + (var(--past, 60) - 60) * var(--u));
+    }
+    .thing { scale: var(--small-scale, 1); }
+    .thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--mmin, var(--min, 14px))); }
+}
+/* phones held sideways: the left heron moves up so all of it is on screen */
+@media (max-height: 420px) { .left-heron { margin-top: calc(-70 * var(--u)); } }
+/* tablets held upright: the about text moves down, clear of the right heron (the parallax
+   puts it lower in tall windows) */
+@media (min-width: 701px) and (orientation: portrait) { .thing.about-text { margin-top: calc(35 * var(--u)); } }
+img.thing { height: auto; }
+.pixel { image-rendering: pixelated; }
+a.thing, [data-click] { cursor: pointer; }
+
+/* ---------- frames: flipbook animation ----------
+   <div class="thing frames" data-fps="4" data-play="always|hover|none">
+       <pre>frame 1</pre><pre>frame 2</pre>
+   </div>
+   Frames share one cell so the element never changes size. */
+
+.frames { display: grid; align-items: end; justify-items: center; }
+.frames > * { grid-area: 1 / 1; visibility: hidden; }
+.frames > .on { visibility: visible; }
+
+/* ---------- drift: travel on a loop ----------
+   class="thing drift" style="--dx:1700; --dy:-80; --time:40s"
+   Moves from its placed position by (--dx, --dy) units, then restarts. */
+
+.drift { animation: drift var(--time, 40s) linear infinite; }
+@keyframes drift {
+    to { transform: translate(calc(var(--dx, 0) * var(--u)), calc(var(--dy, 0) * var(--u))); }
+}
+
+/* ---------- books (index.html fills #books from books.json) ----------
+   One row of cards, right-aligned (use with anchor-right). On phones the row spans
+   the full width and is centered (ignoring --x), with bigger cards: two across
+   (2 x 620 + 60 gap = 1300, leaving 70 each side of the 1440 width).
+   Each card is a subgrid over the row's 3 shared rows (label, cover, title + author),
+   so a label that wraps pushes every card's cover down, keeping the covers level.
+   The heading is outside the grid's flow, --heading-gap above the row, at its right edge
+   (on phones, 80 units from the screen's edge).
+   The song (.song) is the first card. On desktop it takes the row's left end: its column
+   plus a stretchy one that pushes the books right. Its label shares the books' label row,
+   and its cover, title and artist sit together below, level with the tops of the book
+   covers. That block has no height of its own, so it never stretches the books' rows.
+   --song-card is its width there (books use --card).
+   On phones it is in a fourth row, below the first book and lined up with its left edge,
+   --song wide, --song-gap under the books. */
+
+.books {
+    display: grid; grid-auto-flow: column; grid-auto-columns: calc(var(--card) * var(--u));
+    grid-template-rows: repeat(3, auto); justify-content: end;
+    gap: 5px calc(var(--gap) * var(--u)); --card: 220; --gap: 66;
+}
+.books .heading {
+    --heading-gap: 60;
+    grid-row: auto; left: auto; right: 0; top: auto; bottom: calc(100% + max(var(--heading-gap) * var(--u), 14px));
+}
+.books .book { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.books .label { grid-row: 1; align-self: end; }   /* labels share a bottom edge */
+.books .book img { grid-row: 2; width: 100%; height: auto; display: block; margin: 5px 0; }
+.books .book .text { grid-row: 3; }
+.books .title, .books .author, .books .artist { display: block; }
+.books .author, .books .artist { margin-top: 5px; }
+.books .song {
+    display: grid; grid-row: span 3; grid-template-rows: subgrid;
+    grid-column: span 2; width: calc(var(--song-card) * var(--u));
+}
+.books .song .body { grid-row: 2; align-self: start; }
+.books:has(> .book) .song .body { height: 0; }
+.books .song img { width: 100%; height: auto; aspect-ratio: 1; display: block; margin: 5px 0 10px; }
+.books .label, .books .author, .books .artist { font-size: max(calc(14.3 * var(--u)), 12px); opacity: 0.75; }
+.books .title { font-weight: 500; font-size: max(calc(17.6 * var(--u)), 14.5px); line-height: 1.2; }
+@media (min-width: 701px) {
+    .books .label { font-size: max(calc(17 * var(--u)), 13px); }
+    .books:has(> .song) { --song-card: 250; grid-template-columns: calc(var(--song-card) * var(--u)) 1fr; }
+}
+
+@media (max-width: 700px) {
+    .books .label, .books .author, .books .artist { font-size: 13.5px; }
+    .world > .thing.books { --card: 620; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
+    .books .heading { --heading-gap: 100; right: calc(80 * var(--u)); }
+    .books .song {
+        --song: 576; --song-gap: 100;
+        display: block; grid-row: 4; grid-column: 1;
+        width: calc(var(--song) * var(--u)); margin-top: calc(var(--song-gap) * var(--u));
+    }
+}
+
+/* ---------- photos: places sections ----------
+   <div class="thing photos">  holds one <div class="thing place"> per city.
+   Each place: --x/--y inside .photos, --w x --h its size (the box around its photos).
+   Each photo: its own --x/--y inside its place.
+   Phones: the places stack top to bottom, --place-gap units apart. In each place the
+   heading comes first, then the photos in a column, alternating left and right:
+     --phone-photo-w     width of a 3:4 portrait photo (1440 = the screen's width);
+                         other shapes get the same area, so wide photos come out wider
+                         (world.js gives each photo its --aspect from its img size)
+     --phone-photo-max   widest a photo gets, leaving room for its label
+     --phone-overlap     how far each photo slides up over the one above
+     --phone-margin      space between a photo and the screen's edge
+     --phone-label-gap   space between a photo and its label, which sits in the
+                         empty space beside it and wraps to fit. &#10; breaks in
+                         data-text-tip are ignored here; data-text-tip-phone="..."
+                         on a photo replaces its label on phones, &#10; breaks kept
+     --phone-label-drop  how far below the photo above a label starts (photos after
+                         the first in each place; the first one's label starts 100 down,
+                         clear of the map behind it)
+     --phone-text        size of headings and labels, times their desktop size
+     --phone-end         background left below the last place (world.js ends the page there),
+                         at least 80px so the top link and the trim fit
+   Phones: tapping a place's heading opens or closes it. world.js starts every place
+   .closed, which hides all but the heading (and a .skyline); the triangle by the name points right when
+   closed and down when open.
+   Units are the same as everywhere else: 1440 = the screen's width. */
+
+@media (max-width: 700px) {
+    .thing.photos {
+        display: flex; flex-direction: column;
+        gap: calc(var(--place-gap, 160) * var(--u));
+        --phone-photo-w: 800; --phone-photo-max: 1000; --phone-overlap: 140; --phone-margin: 60;
+        --phone-label-gap: 30; --phone-label-drop: 120; --phone-text: 2.9;
+        --phone-end: 240; padding-bottom: max(var(--phone-end) * var(--u), 80px);
+    }
+    .photos .place { position: relative; inset: auto; width: auto; height: auto;
+                     display: flex; flex-direction: column; }
+    .photos .place > .thing { position: relative; inset: auto; }
+    .photos .place > pre {
+        order: -1;
+        margin: 0 0 calc(40 * var(--u)) calc(var(--phone-margin) * var(--u));
+        font-size: max(calc(var(--size, 16) * var(--u) * var(--phone-text)), var(--min, 14px));
+    }
+    .photos .place.closed > :not(pre, .skyline) { display: none; }
+    .photos .place > pre { cursor: pointer; }
+    .photos .place > pre::before {      /* the triangle */
+        content: ""; display: inline-block; width: 0.6em; height: 0.7em; margin-right: 0.45em;
+        background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); rotate: 90deg;
+    }
+    .photos .place.closed > pre::before { rotate: none; }
+    .photos .place > pre::after { content: ""; position: absolute; inset: -12px 0; }   /* easier to tap */
+    /* <span class="br">&#10;</span> in a place heading breaks the line on desktop only;
+       on phones the heading stays on one line, the break becoming a wide space */
+    .photos .place > pre .br { white-space: normal; padding-left: 0.3em; }
+    .photos .place > .photo {
+        --pw: min(var(--phone-photo-max), var(--phone-photo-w) * sqrt(var(--aspect, 0.75) * 4 / 3));
+        width: calc(var(--pw) * var(--u));
+        margin-left: calc(var(--phone-margin) * var(--u));
+    }
+    .photos .place > .photo:nth-of-type(even) {
+        margin-left: auto;
+        margin-right: calc(var(--phone-margin) * var(--u));
+    }
+    .photos .place > .photo + .photo { margin-top: calc(var(--phone-overlap) * var(--u) * -1); }
+    .photos .photo::before {
+        top: calc((var(--phone-overlap) + 100) * var(--u));   /* below the map */
+        left: calc(100% + var(--phone-label-gap) * var(--u));
+        width: calc((var(--design-width) - var(--pw) - 2 * var(--phone-margin) - var(--phone-label-gap)) * var(--u));
+        white-space: normal;
+        font-size: max(calc(var(--text-tip-size, 16) * var(--u) * var(--phone-text)), var(--text-tip-min, 14px));
+    }
+    .photos .place > .photo + .photo::before {
+        top: calc((var(--phone-overlap) + var(--phone-label-drop)) * var(--u));
+    }
+    .photos .photo[data-text-tip-phone]::before {
+        content: attr(data-text-tip-phone);
+        white-space: pre-line;
+    }
+    .photos .photo:nth-of-type(even)::before {
+        left: auto;
+        right: calc(100% + var(--phone-label-gap) * var(--u));
+        text-align: right;
+    }
+}
+
+/* ---------- projects: hover label + click-open info box ----------
+   (photos use the same hover label, see below)
+   <div class="thing project" data-text-tip="short title" style="--x:700; --y:1500">
+       <pre>ascii or <img> or anything: the thing itself</pre>
+       <div class="thing info" style="--x:-40; --y:-30; --w:560; --mw:1300">
+           <h2 class="thing heading" style="--x:40; --y:30; --size:36; --mx:80; --my:80; --msize:90">Info</h2>
+       </div>
+   </div>
+
+   Hover label (desktop only), all optional, set on the project:
+     --text-tip-x / --text-tip-y   label's top-left, in units from the project's top-left (default 0, 0)
+     --text-tip-size (units, never below --text-tip-min, default 14px)
+     --text-tip-color  --text-tip-bg  --text-tip-pad (units)
+
+   Info box, desktop: --x/--y from the project's top-left (negative = up / left),
+     --w its width. world.js makes it as tall as what's in it, plus --pad-bottom. It sits behind the project's own content. Set background,
+     color etc. right on the box (default: the light text color, half see-through, with dark text).
+     Things inside are placed from the box's top-left. Nothing clips them.
+   Info box, phone (below 700px): sits on top of everything, --mw wide,
+     centered left-right unless you give --mx, and centered up-down on the project
+     you tapped (pushed in to stay on the page). It scrolls with the page.
+     --image-y:230 on the box puts the project's image 230 units below the box's top instead,
+     so you can leave a space for it: end the text above it before 230, and start the text
+     below it (--my) past 230 + the image's height on phones (its height x --small-scale).
+     Things inside use --mx / --my / --mw / --msize on phones, falling back to their
+     desktop numbers. Units are the same as the world's: 1440 = the screen's width. */
+
+.project { cursor: pointer; }
+.project:hover, .project:focus-visible { z-index: 800; }
+.project.open { z-index: 1100; }   /* above the page grain (1000), box and project together */
+
+[data-text-tip]::before {
+    content: attr(data-text-tip);
+    position: absolute;
+    left: calc(var(--text-tip-x, 0) * var(--u));
+    top: calc(var(--text-tip-y, 0) * var(--u));
+    z-index: 200;                   /* above everything else in the group */
+    padding: calc(var(--text-tip-pad, 0) * var(--u));
+    font-size: max(calc(var(--text-tip-size, 16) * var(--u)), var(--text-tip-min, 14px));
+    line-height: 1.2;
+    white-space: pre;              /* one line, breaking only at &#10; in the text */
+    color: var(--text-tip-color, inherit);
+    background: var(--text-tip-bg, none);
+    pointer-events: none;
+    visibility: hidden;
+}
+[data-text-tip]:hover::before, .project:focus-visible::before { visibility: visible; }
+@media (hover: none), (max-width: 700px) { .project[data-text-tip]::before { display: none; } }
+
+/* photos use the same label (data-text-tip and the --text-tip-* settings above).
+   Desktop: shows on hover. Phones and tablets: always shown, unless the photo has
+   data-text-tip-phone="".
+   Default label color, size and smallest size are set on .photos, so a place or a photo
+   can override them. */
+.photos { --text-tip-color: #303655; --text-tip-size: 18; --text-tip-min: 10px; }
+/* desktop: labels of photos with class="on-map" (their label sits over the map) get a
+   half-transparent backing in the background's color at that place (--place-bg on each
+   place), so they stay readable */
+@media (min-width: 701px) {
+    .photos .place[style*="--place-bg"] > .photo.on-map {
+        --text-tip-bg: color-mix(in srgb, var(--place-bg) 50%, transparent);
+        --text-tip-pad: 4;
+    }
+}
+.photo > img { display: block; width: 100%; height: auto; }
+
+/* ascii art at the end of a place, phones only: below the photos when the place is open,
+   below the heading when it's closed.
+     <figure class="thing skyline" style="--size:13.9"><pre>...</pre></figure>
+   --size sets how wide it comes out: 153 characters at 13.9 fill the screen between the
+   --phone-margin on each side. It sits in the --place-gap, 60 above the next heading.
+   A figure, not a bare pre or div: those count as the place's heading and photos. */
+@media (min-width: 701px) { .photos .place > .skyline { display: none; } }
+@media (max-width: 700px) {
+    .photos .place > .skyline {
+        order: 1;       /* after the photos */
+        margin: calc(60 * var(--u)) calc(var(--phone-margin) * var(--u)) calc((60 - var(--place-gap, 160)) * var(--u));
+        -webkit-text-size-adjust: none; text-size-adjust: none;
+    }
+    .photos .place.closed > .skyline { margin-top: 0; }
+}
+
+/* ascii map with a star on each place, in the empty space left of the first place.
+   Wider than phones only. Placed by --x/--y in .photos; --size scales all of it.
+   A star is <b data-city="Boston"></b> in the text, taking the place of one character. The ✷ is drawn over it,
+   since it comes from another font and would push the rest of its row over.
+   Hovering a star shows its data-city just above it. */
+.photos > .world-map { color: #303655; font-weight: 700; pointer-events: none; }
+.world-map b { display: inline-block; position: relative; width: 1ch; height: 0; }
+.world-map b::before {
+    content: "✷"; position: absolute; left: 50%; top: -0.136em; translate: -50% -50%;
+    font-size: 2.7em; line-height: 1; color: #e4eef5;
+    pointer-events: auto;       /* only the stars react to the mouse, not the rest of the map */
+}
+.world-map b:hover { z-index: 1; }      /* label above the neighboring stars */
+.world-map b:hover::after {
+    content: attr(data-city); position: absolute; left: 50%; bottom: calc(12 * var(--u)); translate: -50% 0;
+    white-space: nowrap; color: #e4eef5;
+    font: 550 max(calc(16 * var(--u)), 14px) / 1.2 "Figtree", sans-serif;
+}
+@media (max-width: 700px) { .photos > .world-map { display: none; } }
+
+/* maps behind each place's photos (images/places/<place>/map.svg). How faint they are is
+   set in the SVG files themselves (the fill and stroke opacity of the heading color).
+   --x/--y/--w place them like any thing. On phones each map sits between its place's heading and photos, like a
+   large image against the right edge. On a map:
+     --phone-map-w:1200      its width (1440 = the screen)
+     --phone-map-shift:-250  moves it (and everything after it) that many units up
+                             (negative) or down, e.g. to tuck an empty part behind the heading
+     --phone-map-crop:200    cuts that many units off its top (what follows moves up too)
+     --phone-map-gap:-230    space between it and the first photo (negative: the photo overlaps it) */
+.place > .map { pointer-events: none; }
+@media (max-width: 700px) {
+    .photos .place > .map {
+        position: relative; z-index: 0;
+        width: calc(var(--phone-map-w, 1200) * var(--u));
+        clip-path: inset(calc(var(--phone-map-crop, 0) * var(--u)) 0 0 0);
+        margin: calc((var(--phone-map-shift, 0) - var(--phone-map-crop, 0)) * var(--u)) 0 calc(var(--phone-map-gap, -230) * var(--u)) auto;
+    }
+}
+@media (hover: none), (max-width: 700px) {
+    .photo[data-text-tip]::before { visibility: visible; }
+    .photo[data-text-tip-phone=""]::before { display: none; }
+}
+
+.info {
+    display: none;
+    --pad-bottom: 30;       /* units under the last line */
+    background: rgb(228 238 245 / 0.5);    /* the light text color, #e4eef5 */
+    color: #303655;
+    cursor: auto;
+}
+.info.open { display: block; }
+.project > .info { z-index: -1; }   /* behind everything else in the project */
+
+/* phones: world.js moves the open box out to the world and adds .phone */
+.info.phone {
+    z-index: 1100;                  /* above the page grain (1000) */
+    left: calc(var(--mx, (var(--design-width) - var(--mw, var(--w))) / 2) * var(--u));
+    width: calc(var(--mw, var(--w)) * var(--u));
+    --pad-bottom: 70;
+    scale: 1;
+}
+.info.phone .thing {
+    left: calc(var(--mx, var(--x)) * var(--u));
+    top: calc(var(--my, var(--y)) * var(--u));
+    width: calc(var(--mw, var(--w)) * var(--u));
+    font-size: calc(var(--msize, var(--size, 16)) * var(--u));
+}
+.info.phone .thing.text { font-size: max(calc(var(--msize, var(--size, 16)) * var(--u)), var(--min, 14px)); }
+
+/* ---------- reveal: world.js adds .in-view while on screen ----------
+   data-reveal on a thing. Change this rule to change what "appearing" means. */
+
+[data-reveal] { opacity: 0; transition: opacity 0.6s; }
+[data-reveal].in-view { opacity: 1; }
+
+/* ---------- section nav (index.html, .section-nav) ----------
+   Links to the sections and a down arrow in one row, centered near the bottom of the
+   first screen. They scroll away with the page. --nav-top is their top edge, the lower of:
+     - a set distance up from the bottom of the screen (svh: with the phone browser's bars
+       showing), which keeps them above the line of the star borders
+     - just under the about text, so short screens don't put them on top of it. The numbers
+       are where that text ends: update them if it moves or gets longer
+   Short, wide windows: the row sits left of the about text instead, so it can stay on the
+   first screen. Not on phones held sideways: the left heron is there. */
+:root { --nav-top: max(100svh - clamp(80px, 7.5vw, 115px), 25.2vw + max(18.3vw, 170px) + 10px); }
+.section-nav {
+    position: absolute;
+    z-index: 950;                   /* above the corner frame (900), below the grain (1000) */
+    top: var(--nav-top);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: clamp(24px, 4vw, 80px);
+    font: clamp(16px, 1.4vw, 22px) / 1.2 "Figtree", sans-serif;
+}
+@media (max-width: 700px) {
+    :root { --nav-top: max(100svh - 155px, 81vw + 194px); }
+    .section-nav { gap: 0.5em; }
+}
+@media (min-width: 701px) and (min-height: 421px) and (min-aspect-ratio: 37/20) {
+    :root { --nav-top: calc(100svh - clamp(80px, 7.5vw, 115px)); }
+    .section-nav { left: auto; right: 40vw; translate: none; }   /* the about text starts 37.5vw from the right */
+}
+.section-nav a, .top-link { padding: 0.5em; color: #e4eef5; text-decoration: underline; }
+/* the arrow at the start of the row, hinting to scroll */
+.scroll-hint { padding: 0.5em; color: #e4eef5; }
+/* back to the top: the same style, at the end of the page just above the bottom trim. On
+   the right, where it's clear of the last place's photos */
+.top-link {
+    position: absolute;
+    z-index: 950;
+    right: calc(70 * var(--u) - 0.5em);     /* the text lines up with the books' right edge */
+    bottom: calc(3 * clamp(11px, 1.1vw, 18px));     /* the trim's text size: it takes up 1.9 of it */
+    font: clamp(16px, 1.4vw, 22px) / 1.2 "Figtree", sans-serif;
+}
+/* where a section's heading ends up below the top of the window */
+#projects, #media, #places { scroll-margin-top: 40px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---------- corner frame (index.html, .corner-frame) ----------
+   ASCII borders on the window's top-right and bottom-left corners, fixed to the window.
+   The bottom-left corner is the top-right one turned 180deg.
+     --frame-arm     how far each arm reaches, across and down (25% of the window's height)
+     --frame-inset   gap between the frame and the window's edges
+   The text wraps at its spaces and only the first line shows, so no symbol is cut
+   partway, whatever width the font gives it.
+   Fades out once the page is scrolled and back in at the very top (index.html adds
+   .scrolled to <html>). */
+.corner-frame, .bottom-trim {
+    --frame-arm: 25vh;
+    --frame-inset: 0.7em;
+    --frame-line: 1.2em;
+    font: clamp(11px, 1.1vw, 18px) / var(--frame-line) "Fragment Mono", monospace;
+    color: #e4eef5e0;
+    pointer-events: none;
+}
+.corner-frame {
+    transition: opacity 0.1s;                                       /* back at the top: quick */
+}
+.scrolled .corner-frame { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s; }  /* scrolling away: slower fade */
+.corner {
+    position: fixed;
+    z-index: 900;                   /* above the world, below the grain (1000) */
+    top: var(--frame-inset);
+    right: var(--frame-inset);
+    width: var(--frame-arm);
+    height: var(--frame-arm);
+}
+.corner:last-child { top: auto; right: auto; bottom: var(--frame-inset); left: var(--frame-inset); rotate: 180deg; }
+.corner .arm { position: absolute; left: 0; margin: 0; height: var(--frame-line); overflow: hidden; font: inherit; white-space: pre-wrap; }
+/* laid out right to left, so the text starts at the corner and wraps at the far end */
+.corner .across { top: 0; width: 100%; direction: rtl; unicode-bidi: bidi-override; }
+/* the same border across the end of the page (last thing in .world, so it scrolls with it),
+   turned 180deg like the bottom-left corner */
+.bottom-trim {
+    position: absolute;
+    z-index: 900;                   /* same as .corner */
+    /* centered, at least one character in from the frame at each end */
+    left: calc(var(--frame-inset) + 1ch);
+    right: calc(var(--frame-inset) + 1ch);
+    bottom: var(--frame-inset);
+    height: var(--frame-line);
+    overflow: hidden;
+    rotate: 180deg;
+}
+.bottom-trim pre { margin: 0; font: inherit; white-space: pre-wrap; text-align: center; }
+/* the down arm: laid out across, then turned to run down the right side from just under
+   the across arm, starting at the corner */
+.corner .down { top: var(--frame-line); left: 100%; width: calc(100% - var(--frame-line)); rotate: 90deg; transform-origin: 0 0; }
+
+/* ---------- grain overlay ---------- */
+
+.grain {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: var(--grain);
+    /* white and black specks drawn as they are, without blending into the page,
+       so zooming doesn't make the browser redraw everything under them. Two tiles
+       of different odd sizes on top of each other, so the pattern never visibly repeats. */
+    background-image: url("images/grain263.webp"), url("images/grain397.webp");
+    background-size: 263px 263px, 397px 397px;
+}
+
+/* ---------- parallax ----------
+   data-parallax="0.3" (world.js copies it into --parallax). The browser moves the
+   element in step with the scroll itself, so it stays smooth on phones. Same math as
+   the JS fallback: exactly at its placed position in the middle of the screen. */
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        [data-parallax] {
+            animation: parallax linear both;
+            animation-timeline: view();
+        }
+    }
+}
+@keyframes parallax {
+    from { translate: 0 calc(var(--parallax, 0) * (50vh + 50%) * -1); }
+    to   { translate: 0 calc(var(--parallax, 0) * (50vh + 50%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drift { animation: none; }
+    [data-reveal] { transition: none; }
+}
