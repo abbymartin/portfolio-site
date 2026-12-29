@@ -505,13 +505,20 @@ a.thing, [data-click] { cursor: pointer; }
 /* ---------- section nav (index.html, .section-nav) ----------
    Links to the sections and a down arrow in one row, centered near the bottom of the
    first screen. They scroll away with the page. --nav-top is their top edge, the lower of:
-     - a set distance up from the bottom of the screen (svh: with the phone browser's bars
-       showing), which keeps them above the line of the star borders
+     - --nav-rest: --nav-gap above the bottom-left star border, measured up from the bottom
+       of the screen (svh: with the phone browser's bars showing). It follows the border's
+       size and inset (--frame-... below)
      - just under the about text, so short screens don't put them on top of it. The numbers
        are where that text ends: update them if it moves or gets longer
    Short, wide windows: the row sits left of the about text instead, so it can stay on the
    first screen. Not on phones held sideways: the left heron is there. */
-:root { --nav-top: max(100svh - clamp(80px, 7.5vw, 115px), 25.2vw + max(18.3vw, 170px) + 10px); }
+:root {
+    --nav-gap: 30px;
+    --nav-size: clamp(16px, 1.4vw, 22px);       /* text size */
+    --nav-height: calc(2.2 * var(--nav-size));  /* one line (1.2) plus the links' padding (0.5 twice) */
+    --nav-rest: calc(100svh - var(--frame-inset) - var(--frame-line) - var(--nav-gap) - var(--nav-height));
+    --nav-top: max(var(--nav-rest), 25.2vw + max(18.3vw, 170px) + 10px);
+}
 .section-nav {
     position: absolute;
     z-index: 950;                   /* above the corner frame (900), below the grain (1000) */
@@ -520,14 +527,14 @@ a.thing, [data-click] { cursor: pointer; }
     translate: -50% 0;
     display: flex;
     gap: clamp(24px, 4vw, 80px);
-    font: clamp(16px, 1.4vw, 22px) / 1.2 "Figtree", sans-serif;
+    font: var(--nav-size) / 1.2 "Figtree", sans-serif;
 }
 @media (max-width: 700px) {
-    :root { --nav-top: max(100svh - 155px, 81vw + 194px); }
+    :root { --nav-top: max(var(--nav-rest), 81vw + 194px); }
     .section-nav { gap: 0.5em; }
 }
 @media (min-width: 701px) and (min-height: 421px) and (min-aspect-ratio: 37/20) {
-    :root { --nav-top: calc(100svh - clamp(80px, 7.5vw, 115px)); }
+    :root { --nav-top: var(--nav-rest); }
     .section-nav { left: auto; right: 40vw; translate: none; }   /* the about text starts 37.5vw from the right */
 }
 .section-nav a, .top-link { padding: 0.5em; color: #e4eef5; text-decoration: underline; }
@@ -539,8 +546,8 @@ a.thing, [data-click] { cursor: pointer; }
     position: absolute;
     z-index: 950;
     right: calc(70 * var(--u) - 0.5em);     /* the text lines up with the books' right edge */
-    bottom: calc(3 * clamp(11px, 1.1vw, 18px));     /* the trim's text size: it takes up 1.9 of it */
-    font: clamp(16px, 1.4vw, 22px) / 1.2 "Figtree", sans-serif;
+    bottom: calc(3 * var(--frame-size));     /* the trim takes up 1.9 of it */
+    font: var(--nav-size) / 1.2 "Figtree", sans-serif;
 }
 /* where a section's heading ends up below the top of the window */
 #projects, #media, #places { scroll-margin-top: 40px; }
@@ -550,16 +557,22 @@ a.thing, [data-click] { cursor: pointer; }
    ASCII borders on the window's top-right and bottom-left corners, fixed to the window.
    The bottom-left corner is the top-right one turned 180deg.
      --frame-arm     how far each arm reaches, across and down (25% of the window's height)
+     --frame-size    text size
      --frame-inset   gap between the frame and the window's edges
+     --frame-line    height of the line of symbols
+   The section nav is placed from the last three too, so they're set on :root.
    The text wraps at its spaces and only the first line shows, so no symbol is cut
    partway, whatever width the font gives it.
    Fades out once the page is scrolled and back in at the very top (index.html adds
    .scrolled to <html>). */
-.corner-frame, .bottom-trim {
+:root {
     --frame-arm: 25vh;
-    --frame-inset: 0.7em;
-    --frame-line: 1.2em;
-    font: clamp(11px, 1.1vw, 18px) / var(--frame-line) "Fragment Mono", monospace;
+    --frame-size: clamp(11px, 1.1vw, 18px);
+    --frame-inset: calc(0.7 * var(--frame-size));
+    --frame-line: calc(1.2 * var(--frame-size));
+}
+.corner-frame, .bottom-trim {
+    font: var(--frame-size) / var(--frame-line) "Fragment Mono", monospace;
     color: #e4eef5e0;
     pointer-events: none;
 }
