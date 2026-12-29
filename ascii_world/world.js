@@ -1,5 +1,4 @@
 // ascii_world foundation. No dependencies, no build.
-// Each block below is independent: delete one and the rest still works.
 
 const world = { actions: {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,13 +31,25 @@ for (const project of document.querySelectorAll('.project')) {
     project.setAttribute('aria-expanded', 'false');
 }
 
-// phones: center the box on the project, pushed in to stay inside the world
+// makes the box as tall as what's in it, plus --pad-bottom.
+// phones: also centers the box on the project, or puts the project's top edge --image-y units below
+// the box's top if that's set (and makes the box reach past the image); pushed in to stay inside the world
 const place = () => {
     const box = boxes.get(open);
-    const world = box.offsetParent;
+    const world = open.closest('.world');
     const r = open.getBoundingClientRect();
-    const center = r.top + r.height / 2 - world.getBoundingClientRect().top;
-    const top = Math.min(center - box.offsetHeight / 2, world.offsetHeight - box.offsetHeight);
+    const unit = world.offsetWidth / 1440;
+    const get = name => parseFloat(getComputedStyle(box).getPropertyValue(name));
+    const imageY = phone.matches ? get('--image-y') : NaN;
+    const ends = [...box.children].map(el => el.offsetTop + el.offsetHeight);
+    if (!Number.isNaN(imageY)) ends.push(imageY * unit + r.height);
+    box.style.height = `${Math.max(...ends) + get('--pad-bottom') * unit}px`;
+    if (!phone.matches) return;
+    const imageTop = r.top - world.getBoundingClientRect().top;
+    const above = Number.isNaN(imageY)
+        ? (box.offsetHeight - r.height) / 2
+        : imageY * unit;
+    const top = Math.min(imageTop - above, world.offsetHeight - box.offsetHeight);
     box.style.top = `${Math.max(top, 0)}px`;
 };
 
@@ -46,7 +57,7 @@ const closeProject = () => {
     if (!open) return;
     const box = boxes.get(open);
     box.classList.remove('open', 'phone');
-    box.style.top = '';
+    box.style.top = box.style.height = '';
     open.append(box);
     open.classList.remove('open');
     open.setAttribute('aria-expanded', 'false');
@@ -63,8 +74,8 @@ const openProject = project => {
     if (phone.matches) {
         box.classList.add('phone');
         project.closest('.world').append(box);
-        place();
     }
+    place();
 };
 
 document.addEventListener('click', e => {
@@ -89,7 +100,7 @@ document.addEventListener('keydown', e => {
     }
 });
 phone.addEventListener('change', closeProject);
-addEventListener('resize', () => { if (open && phone.matches) place(); });
+addEventListener('resize', () => { if (open) place(); });
 
 // ---------- photo shapes ----------
 // each photo's shape (--aspect, width / height of its img), for the phone layout in world.css

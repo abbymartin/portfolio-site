@@ -35,25 +35,25 @@
                        --overlap:200 slides a strip up over the one above
                        --fade-top:200 / --fade-bottom:200 blend its edges, --z:1 puts it on top
     grain              --grain in world.css (0 = off)
-    grain on one image <div class="thing grainy" style="--x..; --w..; --amount:0.6"><img ...></div>
-                       add --shape:url(same.png) for cutouts so grain skips transparent areas
-                       --blend:soft-light / multiply ... changes how the grain mixes in (default overlay)
     readable text      class="thing text" never goes below 14px (or --min:16px; --mmin on phones); not for ascii art
     fonts              body text is Figtree, add class="heading" for Poppins, any <pre> without "text" is Fragment Mono
     bigger on phones   --small-scale:1.3 makes a thing (or a whole group) 30% bigger below 700px wide
-    phone position     --mx:100 / --my:4000 on a thing in the world: its --x / --y on phones
+    phone position     --mx:100 / --my:4000 on a thing in the world: on phones it sits where
+                       --x:100 / --y:4000 would be
     past first screen  class="below-first-screen": on phones, never higher than just past the bottom of the
-                       first screen, so it only shows after scrolling (--my still applies if it's lower)
+                       first screen, so it only shows after scrolling (--my still applies if it's lower).
+                       --past:680 is how many units past (default 60)
     taller on phones   --phone-stretch in world.css (2): below 700px all --y, strip heights, overlaps
                        and fades are doubled; things keep their size. Group ascii with its image.
                        --mstretch:1.5 on a strip: that strip (and anything placed within it)
                        stretches 1.5x instead; everything below moves to match.
-                       --my:4000 on a thing: on phones it sits where --y:4000 would be.
     group              put things inside a thing: inner --x/--y count from the outer top-left,
                        so moving the outer one moves them all
     project            class="thing project" data-text-tip="label"  +  a <div class="thing info"> inside:
                        hover shows the label, click opens the box (details in world.css)
-    project box        --x/--y from the project, --w/--h size; phones: --mw/--mh, --mx (default centered)
+    project box        --x/--y from the project, --w width; phones: --mw, --mx (default centered).
+                       As tall as what's in it
+                       phones: --image-y:230 leaves room for the image, that far below the box's top
     inside the box     things use --x/--y/--w/--size; phones: --mx/--my/--mw/--msize
     photo label        <div class="thing photo" data-text-tip="label" style="--x..; --y..; --w..; --text-tip-x:0; --text-tip-y:0"><img ...></div>
                        hover shows the label (same --text-tip-* settings as projects);
@@ -89,23 +89,22 @@
         <div class="backdrop">
             <img class="strip" src="images/water.webp" width="1280" height="960" alt="blurry water background" style="--h:880; --zoom-h:1220; --fade-bottom:289; --z:1; object-position: 50% 100%">
             <img class="strip" src="images/gradient1.webp" width="1281" height="1703" alt="" style="--overlap:289">
-            <div class="strip" style="--h:1300; --from:#3f9fca; --to:#6f84cc; --overlap:200; --fade-top: 200"></div>
-            <div class="strip" style="--h:800; --from:#6f84cc; --to:#a8a5d4; --overlap:200; --fade-top: 200"></div>
+            <div class="strip" style="--h:1300; --from:#3f9fca; --to:#6f84cc; --overlap:200; --fade-top: 200; --mstretch:3.52"></div>
+            <div class="strip" style="--h:800; --from:#6f84cc; --to:#a8a5d4; --overlap:200; --fade-top: 200; --mstretch:3.52"></div>
             <div class="strip" style="--h:1000; --from:#a8a5d4; --to:#8a8ec6; --overlap:200; --fade-top: 200"></div>
             <div class="strip" style="--h:1500; --from:#8a8ec6; --to:#869dc9; --overlap:200; --fade-top: 200; --mstretch:2.83"></div>
             <div class="strip" style="--h:2057; --from:#869dc9; --to:#56689a; --overlap:200; --fade-top: 200; --mstretch:12.7"></div>
         </div>
 
-        <!-- plain text -->
         <pre class="thing text" style="--x:80; --y:30; --my:80; --size:32; --min:21px; color:#414a75">
 <strong class="heading space-below">abby martin</strong>
-<a href="https://github.com/abbymartin">github</a>
-<a href="https://www.linkedin.com/in/abbyvmartin/">linkedin</a></pre>
+<a href="https://github.com/abbymartin" target="_blank" rel="noopener">github</a>
+<a href="https://www.linkedin.com/in/abbyvmartin/" target="_blank" rel="noopener">linkedin</a></pre>
 
 <pre class="thing text heading anchor-right" style="--x:1320; --y:310; --my:465; --size:36; --min:25px; color:#303655; text-decoration: underline;">
 <strong>about</strong></pre>
 
-<pre class="thing text about-text" style="--x:900; --y:362; --mx:400; --my:583; --size:22; --min:14px; --mmin:16px; color:#e4eef5e4">
+<pre class="thing text about-text" style="--x:900; --y:362; --mx:400; --my:583; --size:22; --min:14px; --mmin:16px; color:#e4eef5">
 <span class="space-below">Interests:</span>
    hpc, operating systems, networks,
    hardware/embedded systems,
@@ -114,14 +113,6 @@ BS CS '26
     <span class="smaller space-below">systems & architecture + devices</span>
 MS CS '27
     <span class="smaller">computing systems</span></span></pre>
-
-        <!-- flipbook + drift: a bird crossing the sky -->
-        <!-- <div class="thing frames drift" data-fps="5" style="--x:-80; --y:300; --size:28; --dx:1600; --dy:-120; --time:30s">
-            <pre>\v/</pre>
-            <pre>-v-</pre>
-            <pre>/v\</pre>
-            <pre>-v-</pre>
-        </div> -->
 
         <!-- group: move the heron and its ascii together with the outer --x/--y.
              The inner pre's --x/--y are measured from the group's top-left. -->
@@ -169,33 +160,91 @@ MS CS '27
 </pre>
         </div>
 
-<pre id="projects" class="thing text heading below-first-screen" style="--x:120; --y:910; --mx:80; --my:1100; --size:36; --min:25px; color:#e4eef5e4; text-decoration: underline;">
+<pre id="projects" class="thing text heading below-first-screen" style="--x:120; --y:910; --mx:80; --my:1100; --size:36; --min:25px; color:#e4eef5; text-decoration: underline;">
 <strong>projects</strong></pre>
 
-        <!-- project demo: hover the fish for its label, click it for the box.
-             The box sits behind the fish; numbers starting with m are for phones.-->
-        <!-- <div class="thing project" data-text-tip="fish project" style="--x:700; --y:1500; --size:22; --small-scale:2.5; --text-tip-y:170">
-            <pre>
-      /`·.¸
-     /¸...¸`:·
- ¸.·´  ¸   `·.¸.·´)
-: © ):´;      ¸  {
- `·.¸ `·  ¸.·´\`·¸)
-     `\\´´\¸.·´
-</pre>
-            <div class="thing info" style="--x:120; --y:-60; --w:560; --h:420; --mw:1300; --mh:1600">
-                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">fish project</h2>
-                <p class="thing text" style="--x:180; --y:90; --w:340; --size:16; --mx:80; --my:260; --mw:1140; --msize:56; line-height:1.4">
-                    Sample text about the project. Lorem ipsum dolor sit amet, consectetur
-                    adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore.
-                    <a href="https://github.com/abbymartin">a link</a>
+        <!-- projects: scattered down the page, alternating sides. Hovering shows data-text-tip,
+             clicking opens the info box. --my is the height on phones, where most are 1.9x bigger
+             (--small-scale) and the strips behind them have --mstretch:3.52 to make room.
+             The first one follows the heading on phones (--past), low enough that its open box
+             starts below it. -->
+        <div class="thing project below-first-screen" data-text-tip="Ghost Fish Tank" style="--x:1005; --y:1080; --my:1300; --past:680; --w:290; --small-scale:1.9; --text-tip-y:281">
+            <img src="images/projects/cube.webp" width="978" height="921" loading="lazy" alt="clear cube on a black stand, with small glowing pixel fish inside" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:-420; --y:-60; --w:560; --mw:1300; --image-y:290">
+                <h2 class="thing heading" style="--x:40; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">Ghost Fish Tank</h2>
+                <p class="thing text" style="--x:40; --y:90; --w:340; --size:16; --mx:80; --my:230; --mw:900; --msize:56; line-height:1.4">
+                    ASCII fish tank that uses the Pepper's ghost effect with a beam splitter cube<br/><br/>
+                    <a href="https://www.adafruit.com/product/5827" target="_blank" rel="noopener">480x480 RGB display</a><br/>
+                    <a href="https://www.adafruit.com/product/5800" target="_blank" rel="noopener">ESP32-S3</a><br/>
+                    50mm beam splitter cube<br />
+                    custom 3d printed stand
                 </p>
-                <img class="thing" src="images/water.webp" alt="sample image" style="--x:180; --y:250; --w:200; --mx:80; --my:900; --mw:700">
             </div>
-        </div> -->
+        </div>
+
+        <div class="thing project" data-text-tip="The Hive Makerspace" style="--x:290; --y:1420; --mx:123; --my:2263; --w:460; --small-scale:1.1; --text-tip-y:137">
+            <picture>   <!-- phones: just the round building -->
+                <source media="(max-width: 700px)" srcset="images/projects/round-building.svg" width="1652" height="815">
+                <img src="images/projects/buildings.webp" width="1400" height="393" loading="lazy" alt="illustration of the GT IDC building in front of Van Leer" style="display:block; width:100%; height:auto">
+            </picture>
+            <div class="thing info" style="--x:300; --y:-60; --w:560; --mw:1300; --image-y:235">
+                <h2 class="thing heading" style="--x:180; --y:15; --size:36; --mx:50; --my:70; --msize:110; margin:0">The Hive Makerspace</h2>
+                <p class="thing text" style="--x:180; --y:105; --w:340; --size:16; --mx:50; --my:500; --mw:1200; --msize:56; line-height:1.4">
+                    <a href="https://hive.ece.gatech.edu/" target="_blank" rel="noopener">The Hive</a> is Georgia Tech's ECE makerspace, run by over 200 volunteers and visited by ~4,000 students each semester.<br/><br/>I've held multiple leadership roles, running communications, planning workshops, and contributing to our custom
+                    user/shift management software: <a href="https://github.com/ECEHive/hums" target="_blank" rel="noopener">HUMS</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="Weather/Transit Display" style="--x:710; --y:1900; --mx:1000; --my:2615; --w:240; --small-scale:1.9; --text-tip-y:320">
+            <img src="images/projects/eink-dashboard.webp" width="800" height="1041" loading="lazy" alt="e-ink screen showing the date, hourly weather and train arrival times" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:100; --y:-60; --w:560; --mw:1300; --image-y:350">
+                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">E-Ink Weather/Transit Display</h2>
+                <p class="thing text" style="--x:180; --y:130; --w:340; --size:16; --mx:80; --my:350; --mw:690; --msize:56; line-height:1.4">
+                    <a href="https://kindlemodding.org/jailbreaking/" target="_blank" rel="noopener">Jailbroken Kindle</a> used as a display for the weather forecast and train times for a nearby station (currently set up for Boston MBTA).<br /><br />
+                    (<a href="https://github.com/abbymartin/eink-dashboard" target="_blank" rel="noopener">project repo</a>)
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="Pear Scarf" style="--x:195; --y:2320; --my:2889; --w:390; --small-scale:1.9; --text-tip-y:238">
+            <img src="images/projects/scarf.webp" width="1300" height="765" loading="lazy" alt="black knitted scarf with green pears, each one more eaten than the last" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:230; --y:-60; --w:560; --mw:1300; --image-y:235">
+                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">Pear Scarf</h2>
+                <p class="thing text" style="--x:180; --y:90; --w:340; --size:16; --mx:80; --my:700; --mw:1140; --msize:56; line-height:1.4">
+                    Handknit scarf with gradually more-eaten pears.<br/><br/>
+
+                    Yarn: <a href="https://www.garnstudio.com/yarn.php?show=drops-alpaca" target="_blank" rel="noopener">DROPS Alpaca</a><br/>
+                    (<a href="https://www.ravelry.com/projects/abbymaybe/pear-scarf-pattern" target="_blank" rel="noopener">Ravelry project</a>)
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="Crosswords" style="--x:925; --y:2800; --my:3184; --w:250; --small-scale:1.9; --text-tip-y:258">
+            <img src="images/projects/crossword.webp" width="900" height="900" loading="lazy" alt="blank 15 by 15 crossword grid" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:-420; --y:-60; --w:560; --mw:1300; --image-y:245">
+                <h2 class="thing heading" style="--x:40; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">Crosswords</h2>
+                <p class="thing text" style="--x:40; --y:90; --w:340; --size:16; --mx:80; --my:230; --mw:640; --msize:56; line-height:1.4">
+                    I've made one crossword published in the New York Times (<a href="https://www.nytimes.com/crosswords/game/daily/2025/08/01" target="_blank" rel="noopener">Friday, August 1, 2025</a>).<br /><br/>
+                    I'm also on the 2027 roster for Lil <a href="https://avxwords.com/" target="_blank" rel="noopener">AVCX</a>, where I'll be constructing midi crosswords.
+                </p>
+            </div>
+        </div>
+
+        <div class="thing project" data-text-tip="WordSync" style="--x:440; --y:3240; --my:3510; --w:320; --small-scale:1.9; --text-tip-y:151">
+            <img src="images/projects/word-sync.webp" width="1100" height="490" loading="lazy" alt="keyboard keys spelling word sync" style="display:block; width:100%; height:auto">
+            <div class="thing info" style="--x:160; --y:-60; --w:560; --mw:1300; --image-y:735">
+                <h2 class="thing heading" style="--x:180; --y:30; --size:36; --mx:80; --my:80; --msize:110; margin:0">WordSync</h2>
+                <p class="thing text" style="--x:180; --y:90; --w:340; --size:16; --mx:80; --my:230; --mw:1140; --msize:56; line-height:1.4">
+                    Crossword wordlist management web app.<br/><br />
+                    I made this to have a way to add and rescore entries from anywhere and keep my wordlist updated using GitHub.<br/>
+                    (<a href="https://github.com/abbymartin/wordsync" target="_blank" rel="noopener">project repo</a>)
+                </p>
+            </div>
+        </div>
 
         <!-- books: filled from books.json, which the deploy builds from Hardcover
-             (scripts/hardcover.py). Missing books are left out; with none it stays empty.
+             (scripts/hardcover.py). Missing books are left out.
              Placed by its bottom edge, so titles that wrap more on narrow windows grow
              upward into the empty space above instead of down the page.
              --my is the bottom edge on phones, where the song is the lowest part.
@@ -203,14 +252,14 @@ MS CS '27
              --w units from its right end; on phones it goes below the books.
              The heading sits just above the row, however tall it gets (.books .heading
              in world.css), and shows even with no books or song. -->
-        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:4118; --w:1290; --my:4442; color:#e4f5f3">
+        <div class="thing books anchor-right anchor-bottom" id="books" style="--x:1370; --y:4118; --w:1290; --my:4442; color:#e4eef5">
             <pre id="media" class="thing text heading" style="--size:36; --min:25px; text-decoration: underline;">
 <strong>media</strong></pre>
         </div>
 
         <!-- places: one cluster per city, alternating left / right, each further down.
              Each section's --x/--y counts from the places top-left, each photo's from its section's.
-             Phones: everything becomes one centered vertical stack (world.css) -->
+             Phones: the places stack top to bottom, each opened by tapping its heading (world.css) -->
 
         <pre id="places" class="thing text heading" style="--x:80; --y:4165; --my:4512; --size:36; --min:25px; color:#303655; text-decoration: underline;">
 <strong>places</strong></pre>

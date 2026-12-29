@@ -8,12 +8,8 @@
 :root {
     --design-width: 1440;
     --grain: 0.4;           /* film grain strength, 0 turns it off */
-    --ink: #f1ecc9;         /* default text color */
+    --ink: #e4eef5;         /* default text color */
     --phone-stretch: 2;     /* phones: default vertical stretch of every strip (see small screens) */
-    /* noise for .grainy: two tiles of different odd sizes on top of each other, so the
-       pattern never visibly repeats. The .grainy background-size uses the same 263 / 397. */
-    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='263' height='263'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
-             url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='397' height='397'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
 /* no bounce; the color also tints the phone address bar (theme-color in index.html) */
@@ -140,7 +136,7 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
    These resets stop the inner thing inheriting the outer one's numbers;
    its own style="--x:..; --y:.." still wins. */
 .thing > .thing { --x: 0; --y: 0; --w: initial; --z: initial; --small-scale: initial;
-                  --mx: initial; --my: initial; --mw: initial; --mh: initial; }
+                  --mx: initial; --my: initial; --mw: initial; }
 /* inside a group nothing stretches, so ascii stays lined up with its image */
 .thing .thing { top: calc(var(--y) * var(--u)); }
 
@@ -150,8 +146,8 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
    class="thing text"      readable text: never smaller than --min (default 14px),
                            or --mmin on phones if given.
                            ASCII art should NOT get this, so it keeps its shape.
-   --small-scale:1.3       below 700px wide, this thing is 30% bigger, image + ascii +
-                           grain together, growing from its center. Its --x/--y and
+   --small-scale:1.3       below 700px wide, this thing is 30% bigger, image and ascii
+                           together, growing from its center. Its --x/--y and
                            everything else are unchanged. Put it on a group's outer div. */
 
 .thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--min, 14px)); }
@@ -170,11 +166,12 @@ pre.thing, .thing pre { font-family: "Fragment Mono", monospace; margin: 0; }
     .world > .thing.anchor-right { left: auto; right: calc((var(--design-width) - var(--mx, var(--x))) * var(--u)); }
     /* the about text moves further left on narrow phones, so its longest line (about 255px) fits */
     .world > .thing.about-text { left: min(var(--mx) * var(--u), 100cqw - 265px); }
-    /* class="below-first-screen": starts at least 60 units past the bottom of the first
+    /* class="below-first-screen": starts at least --past units (default 60) past the bottom of the first
        screen. lvh is the screen's height without the browser's own bars, so the thing
        doesn't show behind a see-through bar either. Always below the section nav too. */
     .world > .thing.below-first-screen {
-        top: max(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u), 100lvh + 60 * var(--u), var(--nav-top) + 70px);
+        top: max(var(--py, var(--my, var(--y)) * var(--stretch)) * var(--u), 100lvh + var(--past, 60) * var(--u),
+                 var(--nav-top) + 70px + (var(--past, 60) - 60) * var(--u));
     }
     .thing { scale: var(--small-scale, 1); }
     .thing.text { font-size: max(calc(var(--size, 16) * var(--u)), var(--mmin, var(--min, 14px))); }
@@ -257,7 +254,7 @@ a.thing, [data-click] { cursor: pointer; }
     .books .label, .books .author, .books .artist { font-size: 13.5px; }
     .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
     .books:has(> .book + .book):not(:has(> .book + .book + .book)) { --card: 620; }   /* exactly two */
-    .books .heading { --heading-gap: 25; right: calc(80 * var(--u)); }
+    .books .heading { --heading-gap: 100; right: calc(80 * var(--u)); }
     .books .song {
         --song: 576; --song-gap: 100;
         display: block; grid-row: 4; grid-column: 1;
@@ -351,11 +348,10 @@ a.thing, [data-click] { cursor: pointer; }
 }
 
 /* ---------- projects: hover label + click-open info box ----------
-   (photos use the same hover label, see after the label rules below) 
+   (photos use the same hover label, see below)
    <div class="thing project" data-text-tip="short title" style="--x:700; --y:1500">
        <pre>ascii or <img> or anything: the thing itself</pre>
-       <div class="thing info" style="--x:-40; --y:-30; --w:560; --h:420;
-                                      --mw:1300; --mh:1500">
+       <div class="thing info" style="--x:-40; --y:-30; --w:560; --mw:1300">
            <h2 class="thing heading" style="--x:40; --y:30; --size:36; --mx:80; --my:80; --msize:90">Info</h2>
        </div>
    </div>
@@ -366,12 +362,15 @@ a.thing, [data-click] { cursor: pointer; }
      --text-tip-color  --text-tip-bg  --text-tip-pad (units)
 
    Info box, desktop: --x/--y from the project's top-left (negative = up / left),
-     --w x --h its size. It sits behind the project's own content. Set background,
-     color etc. right on the box (default background: 75% transparent white).
+     --w its width. world.js makes it as tall as what's in it, plus --pad-bottom. It sits behind the project's own content. Set background,
+     color etc. right on the box (default: the light text color, half see-through, with dark text).
      Things inside are placed from the box's top-left. Nothing clips them.
-   Info box, phone (below 700px): sits on top of everything, size --mw x --mh,
+   Info box, phone (below 700px): sits on top of everything, --mw wide,
      centered left-right unless you give --mx, and centered up-down on the project
      you tapped (pushed in to stay on the page). It scrolls with the page.
+     --image-y:230 on the box puts the project's image 230 units below the box's top instead,
+     so you can leave a space for it: end the text above it before 230, and start the text
+     below it (--my) past 230 + the image's height on phones (its height x --small-scale).
      Things inside use --mx / --my / --mw / --msize on phones, falling back to their
      desktop numbers. Units are the same as the world's: 1440 = the screen's width. */
 
@@ -384,7 +383,7 @@ a.thing, [data-click] { cursor: pointer; }
     position: absolute;
     left: calc(var(--text-tip-x, 0) * var(--u));
     top: calc(var(--text-tip-y, 0) * var(--u));
-    z-index: 200;                   /* above a group's grain (100) */
+    z-index: 200;                   /* above everything else in the group */
     padding: calc(var(--text-tip-pad, 0) * var(--u));
     font-size: max(calc(var(--text-tip-size, 16) * var(--u)), var(--text-tip-min, 14px));
     line-height: 1.2;
@@ -467,8 +466,9 @@ a.thing, [data-click] { cursor: pointer; }
 
 .info {
     display: none;
-    height: calc(var(--h) * var(--u));
-    background: rgb(255 255 255 / 0.25);
+    --pad-bottom: 30;       /* units under the last line */
+    background: rgb(228 238 245 / 0.5);    /* the light text color, #e4eef5 */
+    color: #303655;
     cursor: auto;
 }
 .info.open { display: block; }
@@ -479,7 +479,7 @@ a.thing, [data-click] { cursor: pointer; }
     z-index: 1100;                  /* above the page grain (1000) */
     left: calc(var(--mx, (var(--design-width) - var(--mw, var(--w))) / 2) * var(--u));
     width: calc(var(--mw, var(--w)) * var(--u));
-    height: calc(var(--mh, var(--h)) * var(--u));
+    --pad-bottom: 70;
     scale: 1;
 }
 .info.phone .thing {
@@ -495,9 +495,6 @@ a.thing, [data-click] { cursor: pointer; }
 
 [data-reveal] { opacity: 0; transition: opacity 0.6s; }
 [data-reveal].in-view { opacity: 1; }
-
-
-/* ---------- grain overlay ---------- */
 
 /* ---------- section nav (index.html, .section-nav) ----------
    Links to the sections and a down arrow in one row, centered near the bottom of the
@@ -594,6 +591,8 @@ a.thing, [data-click] { cursor: pointer; }
    the across arm, starting at the corner */
 .corner .down { top: var(--frame-line); left: 100%; width: calc(100% - var(--frame-line)); rotate: 90deg; transform-origin: 0 0; }
 
+/* ---------- grain overlay ---------- */
+
 .grain {
     position: fixed;
     inset: 0;
@@ -605,32 +604,6 @@ a.thing, [data-click] { cursor: pointer; }
        of different odd sizes on top of each other, so the pattern never visibly repeats. */
     background-image: url("images/grain263.webp"), url("images/grain397.webp");
     background-size: 263px 263px, 397px 397px;
-}
-
-/* ---------- grain on one element ----------
-   Images can't hold an overlay themselves, so wrap the image:
-   <div class="thing grainy" style="--x:560; --y:480; --w:375; --amount:0.6">
-       <img src="..." alt="...">
-   </div>
-   --amount is the strength (default 0.5), on top of the page-wide grain.
-   --scale is the speck size (default 1); 2 to 3 shows up better on small text. */
-
-.grainy { isolation: isolate; }
-.grainy > img { display: block; width: 100%; height: auto; }
-.grainy::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 100;           /* above everything inside the group, text included */
-    opacity: var(--amount, 0.5);
-    mix-blend-mode: var(--blend, overlay);
-    background-image: var(--noise);
-    /* --scale: 2 makes each speck twice as big, so grain shows on thin text strokes */
-    background-size: calc(263px * var(--scale, 1)), calc(397px * var(--scale, 1));
-    /* clip the grain to the image's own shape, so transparent areas stay clear */
-    -webkit-mask: var(--shape, none) center / 100% 100%;
-    mask: var(--shape, none) center / 100% 100%;
 }
 
 /* ---------- parallax ----------
