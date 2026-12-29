@@ -206,9 +206,8 @@ a.thing, [data-click] { cursor: pointer; }
 
 /* ---------- books (index.html fills #books from books.json) ----------
    One row of cards, right-aligned (use with anchor-right). On phones the row spans
-   the full width and is centered (ignoring --x), with bigger cards: three across
-   (3 x 400 + 2 x 60 gap = 1320, leaving 60 each side of the 1440 width),
-   or 620 each when there are two (2 x 620 + 60 = 1300).
+   the full width and is centered (ignoring --x), with bigger cards: two across
+   (2 x 620 + 60 gap = 1300, leaving 70 each side of the 1440 width).
    Each card is a subgrid over the row's 3 shared rows (label, cover, title + author),
    so a label that wraps pushes every card's cover down, keeping the covers level.
    The heading is outside the grid's flow, --heading-gap above the row, at its right edge
@@ -252,8 +251,7 @@ a.thing, [data-click] { cursor: pointer; }
 
 @media (max-width: 700px) {
     .books .label, .books .author, .books .artist { font-size: 13.5px; }
-    .world > .thing.books { --card: 400; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
-    .books:has(> .book + .book):not(:has(> .book + .book + .book)) { --card: 620; }   /* exactly two */
+    .world > .thing.books { --card: 620; --gap: 60; left: 0; right: auto; width: 100%; justify-content: center; }
     .books .heading { --heading-gap: 100; right: calc(80 * var(--u)); }
     .books .song {
         --song: 576; --song-gap: 100;
