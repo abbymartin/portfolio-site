@@ -3,30 +3,23 @@
     HARDCOVER_TOKEN=... python3 scripts/hardcover.py <output.json>
 
 Shows, in order (anything missing is left out):
-  - currently reading: the most recently started one, tagged or not
-  - recently read: the latest finished book on your "Fiction" list and on your
-    "Nonfiction" list, each only if finished in the last 6 months. With both, they
-    are labelled (fiction) / (nonfiction); with one, just "recently read".
-    If neither is that recent, the more recent of the two is shown anyway.
+  - currently reading: the most recently started one
+  - recently read: the most recently finished one
 """
 import json
 import os
 import sys
 import urllib.request
-from datetime import date, timedelta
 
-USER_ID = 203936                       # your Hardcover user id
-CATEGORIES = ["fiction", "nonfiction"]  # list slugs on Hardcover
-READING, READ = 2, 3                   # Hardcover status ids
-READ_WITHIN = timedelta(days=183)      # ~6 months
+USER_ID = 203936         # your Hardcover user id
+READING, READ = 2, 3     # Hardcover status ids
 
 QUERY = """
-query ($user: Int!, $lists: [String!]) {
-  lists(where: {user_id: {_eq: $user}, slug: {_in: $lists}}) { slug list_books { book_id } }
+query ($user: Int!) {
   user_books(where: {user_id: {_eq: $user}, status_id: {_in: [2, 3]}}) {
     status_id date_added last_read_date
     user_book_reads { started_at finished_at }
-    book { id title slug image { url } contributions { author { name } } }
+    book { title image { url } contributions { author { name } } }
   }
 }"""
 
@@ -35,7 +28,7 @@ def fetch():
     token = os.environ["HARDCOVER_TOKEN"].strip().removeprefix("Bearer ").strip()
     req = urllib.request.Request(
         "https://api.hardcover.app/v1/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"user": USER_ID, "lists": CATEGORIES}}).encode(),
+        data=json.dumps({"query": QUERY, "variables": {"user": USER_ID}}).encode(),
         headers={"content-type": "application/json", "authorization": f"Bearer {token}",
                  "user-agent": "portfolio-site-build"})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -60,34 +53,23 @@ def book(b):
 
 def main(out):
     data = fetch()
-    shelf_of = {}
-    for lst in data["lists"]:
-        for lb in lst["list_books"]:
-            shelf_of.setdefault(lb["book_id"], lst["slug"])
-
-    cutoff = (date.today() - READ_WITHIN).isoformat()
-    reading, read = None, {}  # read: category -> (date, book)
+    reading = read = None  # each: (date, book)
     for ub in data["user_books"]:
         reads = ub["user_book_reads"] or []
         if ub["status_id"] == READING:
             when = latest(*(r["started_at"] for r in reads)) or ub["date_added"] or ""
             if not reading or when > reading[0]:
                 reading = (when, ub["book"])
-            continue
-        key = shelf_of.get(ub["book"]["id"])
-        when = latest(ub["last_read_date"], *(r["finished_at"] for r in reads))
-        if key and (key not in read or when > read[key][0]):
-            read[key] = (when, ub["book"])
+        else:
+            when = latest(ub["last_read_date"], *(r["finished_at"] for r in reads))
+            if not read or when > read[0]:
+                read = (when, ub["book"])
 
     books = []
     if reading:
         books.append({"label": "currently reading", **book(reading[1])})
-    recent = [key for key in CATEGORIES if key in read and read[key][0] >= cutoff]
-    if not recent and read:
-        recent = [max(read, key=lambda k: read[k][0])]
-    for key in recent:
-        label = f"recently read ({key})" if len(recent) > 1 else "recently read"
-        books.append({"label": label, **book(read[key][1])})
+    if read:
+        books.append({"label": "recently read", **book(read[1])})
 
     result = {"books": books}
     with open(out, "w") as f:
