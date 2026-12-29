@@ -429,13 +429,21 @@ a.thing, [data-click] { cursor: pointer; }
 
 /* ascii map with a star on each place, in the empty space left of the first place.
    Wider than phones only. Placed by --x/--y in .photos; --size scales all of it.
-   A star is <b></b> in the text, taking the place of one character. The ✷ is drawn over it,
-   since it comes from another font and would push the rest of its row over. */
+   A star is <b data-city="Boston"></b> in the text, taking the place of one character. The ✷ is drawn over it,
+   since it comes from another font and would push the rest of its row over.
+   Hovering a star shows its data-city just above it. */
 .photos > .world-map { color: #303655; font-weight: 700; pointer-events: none; }
 .world-map b { display: inline-block; position: relative; width: 1ch; height: 0; }
 .world-map b::before {
     content: "✷"; position: absolute; left: 50%; top: -0.136em; translate: -50% -50%;
     font-size: 2.7em; line-height: 1; color: #e4eef5;
+    pointer-events: auto;       /* only the stars react to the mouse, not the rest of the map */
+}
+.world-map b:hover { z-index: 1; }      /* label above the neighboring stars */
+.world-map b:hover::after {
+    content: attr(data-city); position: absolute; left: 50%; bottom: calc(12 * var(--u)); translate: -50% 0;
+    white-space: nowrap; color: #e4eef5;
+    font: 550 max(calc(16 * var(--u)), 14px) / 1.2 "Figtree", sans-serif;
 }
 @media (max-width: 700px) { .photos > .world-map { display: none; } }
 
